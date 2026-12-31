@@ -21,13 +21,19 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b1424;border:1px sol
     <button onclick="run('check')">只读自查</button><button onclick="run('report')">完整报告</button>
     <button onclick="run('plan 真解锁')">真解锁清单</button><button onclick="run('plan 假回锁')">假回锁清单</button>
     <button onclick="run('appendix a')">附录A</button><button onclick="run('appendix b')">附录B</button>
-    <button onclick="run('appendix c')">附录C</button><button onclick="run('safety')">安全边界</button>
+    <button onclick="run('appendix c')">附录C</button><button onclick="run('hits')">4.7.1 实测</button>
+    <button onclick="run('top')">优先词条</button><button onclick="run('template')">黑名单模板</button><button onclick="run('safety')">安全边界</button>
   </div>
   <div class="row"><input id="q" placeholder="搜索词条 / 检测方式 / 文档办法" onkeydown="if(event.key==='Enter')doSearch()">
   <button onclick="doSearch()">搜索</button></div>
   <div class="row"><select id="dev"><option>真解锁</option><option>假回锁</option><option>免解</option><option>自签</option></select>
   <button onclick="run('plan '+document.getElementById('dev').value)">生成配置清单</button></div>
 </div>
+<div class="card"><h2>4.7.1 实测异常项（2）</h2><div class="sub">
+  <span class="pill">风险应用 · P0</span> 双通道 + 包可见性；HMA-OSS 黑名单模式 + FuseFixer，模板覆盖 8 个包名，关「伪装安装来源」<br>
+  <span class="pill">Tricky Store Hook · P1</span> 侧信道不稳定，重开或许消失；换 TEESimulator-RS / OhMyKeymint，配置后重启复测<br>
+  <span class="warn">异常进程 / zygote数值过大 已不再出现（完整重启后）</span> · 点「4.7.1 实测」看词条索引
+</div></div>
 <div class="card"><h2>输出</h2><pre id="out">点上方按钮，通过管理器在本模块目录内执行只读脚本。</pre>
 <div class="row"><button onclick="copyOut()">复制输出</button></div></div>
 <div class="card"><h2>边界</h2><div class="sub">

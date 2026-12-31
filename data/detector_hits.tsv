@@ -1,0 +1,6 @@
+# 检测器页面实测异常项（4.7.1 · vivo V2301A）→ 词条索引
+# 异常项	状态	命中通道	对应词条编号	文档办法	优先级
+风险应用	异常	pm,dir,gpi,intent,intent-profile,receiver	136,8.6.2,141,147	HMA-OSS 黑名单模式 + FuseFixer；对春秋开「限制 zygote 权限」除 INET_GID 外全开；关「伪装安装来源」；黑名单模板覆盖全部 8 个包名	P0
+Tricky Store Hook	异常	keystore-attestation	129,126,127,128	侧信道不稳定，重新打开或许消失；更换密钥模块 TEESimulator-RS / OhMyKeymint（不推荐原版 TrickyStore）；配置后重启复测	P1
+异常进程	已消失	cgroup,ppid,avc	69,113,75	此前由 KSU 热重启残留 / 审计日志泄露导致；完整重启一次可显著缓解，安全补丁 2026/01/01 降低检出	P2
+zygote数值过大	已消失	side-channel,soft-reboot	71,113	此前判定为软重启残留；完整重启且开机后等 20 秒~5 分钟再测	P2

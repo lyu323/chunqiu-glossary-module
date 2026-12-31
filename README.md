@@ -18,9 +18,16 @@
 - **7 组配置牵制项**（Vold 隔离、限制 zygote 权限、仅还原挂载、审计日志补丁、输入法预设、伪装安装来源等互相触发）
 - 通用排查七步、文档明确无自动解的 10 类条目、合规与安全边界
 
+## v1.1.0 新增：4.7.1 实测映射
+
+`data/detector_hits.tsv` 把截图里的 2 项异常（风险应用、Tricky Store Hook）与
+已消失的 2 项（异常进程、zygote数值过大）映射到词条编号、命中通道与文档办法。
+`hits` / `top` 看索引，`template` 输出 HMA-OSS 黑名单模板文本（8 个实测包名 +
+附录 A 全量），**仅文本，模块不写入任何模块配置**。
+
 ## 用法
 
-刷 `FLASH-THIS-chunqiu-glossary-v1.0.0.zip`（**不要解压**），在管理器：
+刷 `FLASH-THIS-chunqiu-glossary-v1.1.0.zip`（**不要解压**），在管理器：
 - `<> 打开` → WebUI：按钮直接查统计 / 自查 / 清单 / 附录
 - `▶ 执行` → 输出词条统计摘要
 
@@ -35,7 +42,7 @@ sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh report
 ```
 
 子命令：`stats` / `cats` / `list [关键字]` / `search <词>` / `show <编号>` / `plan [设备]` /
-`check` / `report` / `appendix <a|b|c>` / `document [关键字]` / `safety`。
+`check` / `report` / `hits` / `top` / `template` / `appendix <a|b|c>` / `document [关键字]` / `safety`。
 
 ## 安全边界（CI 强制断言）
 

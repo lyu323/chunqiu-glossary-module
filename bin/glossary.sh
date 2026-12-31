@@ -24,6 +24,9 @@ usage() {
   echo "  report                输出完整可复制报告"
   echo "  appendix <a|b|c>      输出附录 A 包名 / B 路径 / C 属性"
   echo "  document [关键字]      检索文档原文（已内置全文）"
+  echo "  hits                  4.7.1 实测异常项 → 词条索引（含已消失项）"
+  echo "  template              HMA-OSS 黑名单模板文本（截图 8 包名 + 附录 A 全量）"
+  echo "  top                   优先处理的词条（按实测命中排序）"
   echo "  safety                输出用途约束与安全边界"
 }
 
@@ -63,7 +66,8 @@ show() {
 }
 
 appendix() {
-  case "$1" in
+  
+case "$1" in
     a) cat "$DATA/appendix_a.txt" ;;
     b) cat "$DATA/appendix_b.txt" ;;
     c) cat "$DATA/appendix_c.txt" ;;
@@ -159,6 +163,27 @@ report() {
   stats; echo; check; echo; hdr "牵制项与无解条目"; plan 真解锁
 }
 
+hits() {
+  hdr "检测器 4.7.1 实测异常项 → 词条索引"
+  awk -F'\t' '!/^#/ && NF>=6 {printf "\n[%s] %s  (%s)\n  通道: %s\n  词条: #%s\n  办法: %s\n",$6,$1,$2,$3,$4,$5}' "$DATA/detector_hits.tsv"
+  echo
+  echo "提示: 通道标记来自检测器说明页；文档未给出缩写表，dir / pm 对应双通道，其余属包可见性 / Intent / 时序类。"
+  echo "「已消失」两项仅记录现象，不构成解决承诺；不稳定词条先排除偶发再定位。"
+}
+
+template() {
+  hdr "HMA-OSS 黑名单模板（纯文本，只供手动复制）"
+  cat "$DATA/hma_template.txt"
+  echo
+  echo "配置顺序: 对春秋检测开黑名单工作模式 → 套用模板 → 关「伪装安装来源」→ 不勾「输入法」预设"
+  echo "牵制项: 若出现「Zygote 存在异常」需关掉「限制 zygote 权限」的 INET_GID；Vold 隔离与「Vold隔离已开启」互相牵制。"
+}
+
+top() {
+  hdr "优先处理词条（按 4.7.1 实测）"
+  for n in 136 129 141 147 70 71 69 133 69; do show "$n" | head -9; done
+}
+
 case "$1" in
   stats) stats ;;
   cats) cats ;;
@@ -170,6 +195,9 @@ case "$1" in
   plan) plan "$2" ;;
   check) check ;;
   report) report ;;
+  hits) hits ;;
+  template) template ;;
+  top) top ;;
   safety) safety ;;
   *) usage ;;
 esac
