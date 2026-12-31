@@ -27,6 +27,8 @@ usage() {
   echo "  hits                  4.7.1 实测异常项 → 词条索引（含已消失项）"
   echo "  template              HMA-OSS 黑名单模板文本（截图 8 包名 + 附录 A 全量）"
   echo "  top                   优先处理的词条（按实测命中排序）"
+  echo "  recipe <编号|名称>      输出单项处置配方（6 项实测异常）"
+  echo "  recipes               列出全部配方文件"
   echo "  safety                输出用途约束与安全边界"
 }
 
@@ -165,10 +167,10 @@ report() {
 
 hits() {
   hdr "检测器 4.7.1 实测异常项 → 词条索引"
-  awk -F'\t' '!/^#/ && NF>=6 {printf "\n[%s] %s  (%s)\n  通道: %s\n  词条: #%s\n  办法: %s\n",$6,$1,$2,$3,$4,$5}' "$DATA/detector_hits.tsv"
+  awk -F'\t' '!/^#/ && NF>=7 {printf "\n[%s] %s  (%s)\n  通道: %s\n  词条: #%s\n  配方: recipe %d  (%s)\n  办法: %s\n",$6,$1,$2,$3,$4,NR-2,$7,$5}' "$DATA/detector_hits.tsv"
   echo
   echo "提示: 通道标记来自检测器说明页；文档未给出缩写表，dir / pm 对应双通道，其余属包可见性 / Intent / 时序类。"
-  echo "「已消失」两项仅记录现象，不构成解决承诺；不稳定词条先排除偶发再定位。"
+  echo "6 项均为异常；用 recipe <编号|名称> 看逐项处置配方，配方只重组文档办法、不含写操作。"
 }
 
 template() {
@@ -184,6 +186,29 @@ top() {
   for n in 136 129 141 147 70 71 69 133 69; do show "$n" | head -9; done
 }
 
+recipe() {
+  [ -z "$1" ] && { echo "用法: recipe <编号|名称>，如 recipe 1 / recipe 风险应用"; return 1; }
+  local target="$1" file=""
+  case "$target" in
+    1|异常进程) file=abnormal_process.md ;;
+    2|风险应用) file=risk_apps.md ;;
+    3|"Miscellaneous Check(a)"|misc_a) file=misc_a.md ;;
+    4|zygote数值过大) file=zygote_count.md ;;
+    5|"TEE 环境不可信") file=tee_untrusted.md ;;
+    6|"Tricky Store Hook") file=tricky_hook.md ;;
+    *) echo "无此配方，用 recipes 查看"; return 1 ;;
+  esac
+  hdr "处置配方 · $target"
+  cat "$DATA/recipes/$file"
+}
+
+recipes() {
+  hdr "逐项处置配方（6 项）"
+  awk -F'\t' '!/^#/ && NF>=7 {printf "  recipe %d  [%s] %-24s → %s\n",NR-2,$6,$1,$7}' "$DATA/detector_hits.tsv"
+  echo
+  echo "用法: recipe <编号|名称>；配方为文档办法重组，不含任何写操作。"
+}
+
 case "$1" in
   stats) stats ;;
   cats) cats ;;
@@ -195,6 +220,8 @@ case "$1" in
   plan) plan "$2" ;;
   check) check ;;
   report) report ;;
+  recipe) recipe "$2" ;;
+  recipes) recipes ;;
   hits) hits ;;
   template) template ;;
   top) top ;;

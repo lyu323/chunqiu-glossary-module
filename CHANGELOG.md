@@ -18,3 +18,13 @@
 - WebUI 新增「4.7.1 实测异常项（2）」卡与三个按钮
 - 门禁加断言：命中项 ≥4 行、模板 8 包名齐全、三个子命令、WebUI 卡片
 - `updateJson` / `module.prop` 升到 101，后续可覆盖更新
+
+## v1.2.0
+- `detector_hits.tsv` 扩为 4.7.1 最新截图 **6 项异常**：异常进程、风险应用、
+  Miscellaneous Check(a)、zygote数值过大、TEE 环境不可信、Tricky Store Hook；
+  每项含命中通道、词条编号、文档办法、优先级、配方文件
+- 新增 `data/recipes/` 6 份逐项处置配方（判据、处置顺序、牵制项、关联词条、误报边界）
+- `glossary.sh` 新增 `recipe <编号|名称>` / `recipes`；`hits` 输出补配方编号与路径
+- WebUI 实测卡改为 6 项，新增「6 项配方」「风险应用配方」「TS Hook 配方」按钮
+- 门禁加断言：命中项 ≥6 行、6 份配方且每份 >200 字节、recipe/recipes 子命令、WebUI 卡片
+- `updateJson` / `module.prop` 升到 102

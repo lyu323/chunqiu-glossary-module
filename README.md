@@ -18,6 +18,13 @@
 - **7 组配置牵制项**（Vold 隔离、限制 zygote 权限、仅还原挂载、审计日志补丁、输入法预设、伪装安装来源等互相触发）
 - 通用排查七步、文档明确无自动解的 10 类条目、合规与安全边界
 
+## v1.2.0：6 项实测异常 + 逐项配方
+
+`data/detector_hits.tsv` 覆盖最新截图的 6 项异常，每项映射到词条编号、命中通道、
+优先级与 `data/recipes/*.md` 配方；`hits` 看索引，`recipes` 列配方，
+`recipe <编号|名称>`（如 `recipe 2` 或 `recipe 风险应用`）输出完整处置顺序。
+配方只重组文档办法，**不含任何写操作**。
+
 ## v1.1.0 新增：4.7.1 实测映射
 
 `data/detector_hits.tsv` 把截图里的 2 项异常（风险应用、Tricky Store Hook）与
@@ -27,7 +34,7 @@
 
 ## 用法
 
-刷 `FLASH-THIS-chunqiu-glossary-v1.1.0.zip`（**不要解压**），在管理器：
+刷 `FLASH-THIS-chunqiu-glossary-v1.2.0.zip`（**不要解压**），在管理器：
 - `<> 打开` → WebUI：按钮直接查统计 / 自查 / 清单 / 附录
 - `▶ 执行` → 输出词条统计摘要
 
@@ -42,7 +49,7 @@ sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh report
 ```
 
 子命令：`stats` / `cats` / `list [关键字]` / `search <词>` / `show <编号>` / `plan [设备]` /
-`check` / `report` / `hits` / `top` / `template` / `appendix <a|b|c>` / `document [关键字]` / `safety`。
+`check` / `report` / `hits` / `recipes` / `recipe` / `top` / `template` / `appendix <a|b|c>` / `document [关键字]` / `safety`。
 
 ## 安全边界（CI 强制断言）
 

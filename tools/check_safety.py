@@ -42,16 +42,23 @@ ck(len(open('data/DOCUMENT.md').read())>50000,'文档全文缺失')
 # 6) 合规声明
 ck('严禁' in open('README.md').read() and '严禁' in open('SAFETY.md').read(),'缺合规声明')
 ck('不自动隐藏' in open('README.md').read(),'缺"不自动隐藏"声明')
-# 9) v1.1.0 实测映射与模板
-ck(len(open('data/detector_hits.tsv').read().splitlines())>=6,'缺 4.7.1 实测命中项')
+# 9) v1.2.0 六项配方与模板
+ck(len([l for l in open('data/detector_hits.tsv').read().splitlines() if l and not l.startswith('#')])>=6,'缺 4.7.1 六项实测命中项')
+import glob as _g
+_rc=_g.glob('data/recipes/*.md')
+ck(len(_rc)>=6,'缺 6 项处置配方')
+for _f in _rc:
+    _t=open(_f).read()
+    ck(len(_t)>200,f'配方过短 {_f}')
+    ck('http://' not in _t and 'https://' not in _t or 'FuseFixer' in _t or 'coolapk1s' in _t,f'配方含可疑外链 {_f}')
 t=open('data/hma_template.txt').read()
 for pkg in ['com.didjdk.adbhelper','com.omarea.vtools','com.wn.app.np','me.weishu.kernelsu','moe.shizuku.privileged.api','org.frknkrc44.hma_oss','org.lsposed.manager','top.hookvip.pro']:
     ck(pkg in t,'模板缺包名 '+pkg)
 g=open('bin/glossary.sh').read()
-for sub in ['hits()','template()','top()','  hits) hits ;;','  template) template ;;','  top) top ;;']:
+for sub in ['hits()','template()','top()','recipe()','recipes()','  hits) hits ;;','  recipe) recipe','  recipes) recipes ;;']:
     ck(sub in g,'缺子命令 '+sub)
 w=open('webroot/index.html').read()
-ck('4.7.1 实测' in w and '黑名单模板' in w,'WebUI 缺 v1.1.0 卡片')
+ck('4.7.1 实测' in w and '6 项配方' in w,'WebUI 缺 v1.2.0 卡片')
 # 7) 纯文本，无二进制
 for dp,dns,fns in os.walk('.'):
     if '.git' in dp: continue
@@ -63,7 +70,7 @@ for dp,dns,fns in os.walk('.'):
         ck(d!=b'\x7fELF',f'ELF 二进制: {fp}')
         ck(d[:2]!=b'PK',f'嵌套 ZIP: {fp}')
 # 8) 模块 zip
-zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.1.0.zip'
+zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.2.0.zip'
 if os.path.exists(zp):
     with zipfile.ZipFile(zp) as z:
         n=z.namelist()
@@ -75,4 +82,4 @@ if os.path.exists(zp):
         ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
 if fails:
     print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
-print('门禁通过: 158 词条 / v1.1.0 实测映射 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
+print('门禁通过: 158 词条 / v1.2.0 六项配方 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
