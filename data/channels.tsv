@@ -1,0 +1,17 @@
+# 4.7.1 实测说明页出现的通道标记（释义为社区实测/行为观察整理，文档未给缩写表）
+# 标记	归类	释义
+dir	包通道	枚举 /sdcard/Android/data/<包名> 目录名；目录名夹 Unicode 零宽字符会被归一化，改目录名绕不过
+pm	包通道	pm list packages 包管理器通道；与 dir 构成「风险应用」双通道，只压一条无效
+gpi	包可见性	包信息查询类通道（getPackageInfo 等），HMA-OSS 黑名单主要拦截面
+intent	包可见性	Intent 解析 / 查询可见组件，检测目标应用是否响应特定 intent
+intent-profile	包可见性	Intent 与 App Profile / 配置文件相关的查询变体
+receiver	包可见性	广播接收器枚举，检查是否存在目标应用的静态/动态 receiver
+cgroup	进程	按 cgroup 层级与 PPid 聚类扫描进程组，组结构与预期不符即报
+ppid	进程	父进程 ID 聚类，配合 cgroup 做父子组一致性判定（异常进程0000）
+avc	SELinux	AVC / 审计日志泄露通道，与安全补丁等级相关
+dex2oat-flags	属性	dalvik.vm.dex2oat-flags 等标志，LSP / Xposed 类模块常改（Misc(a)）
+keystore	密钥	Keystore / KeyMint 证书链与密钥属性比对（TEE 类条目）
+tee	密钥	TEE 特征侧信道，误报与偶发命中较多，先排除偶发
+keystore-attestation	密钥	证书链 / 密钥属性与真机 TEE 特征差异比对（Tricky Store Hook/2），属侧信道、不稳定
+side-channel	时序	时序 / 页驻留 / 差分侧信道类，同一环境多次扫描可能不一致
+soft-reboot	时序	软重启 / 热重启残留信号，完整重启后等 20 秒~5 分钟再测

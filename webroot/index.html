@@ -31,7 +31,7 @@ details[open] summary{margin-bottom:8px}
     <button onclick="run('hits')">实测索引</button><button onclick="run('recipes')">6 项配方</button>
     <button onclick="run('conflicts')">9 组牵制</button><button onclick="run('route')">排查路线</button>
     <button onclick="run('top')">P0 词条</button><button onclick="run('top','P1')">P1 词条</button>
-    <button onclick="run('template')">黑名单模板</button>
+    <button onclick="run('template')">黑名单模板</button><button onclick="run('channels')">通道释义</button>
   </div>
   <div class="row"><select id="rcp"><option value="1">1 异常进程</option><option value="2" selected>2 风险应用</option><option value="3">3 Misc(a)</option><option value="4">4 zygote数值过大</option><option value="5">5 TEE 环境不可信</option><option value="6">6 Tricky Store Hook</option></select>
   <button onclick="run('recipe',document.getElementById('rcp').value)">打开配方</button></div></details>
@@ -51,6 +51,13 @@ details[open] summary{margin-bottom:8px}
   <span class="pill">P1 TEE 环境不可信</span> 先判误报，再更新密钥模块并重启复测<br>
   <span class="pill">P1 Tricky Store Hook</span> 侧信道不稳定，换 TEESimulator-RS / OhMyKeymint<br>
   <span class="warn">6 项各有 recipe 配方，配方只重组文档办法、不含写操作</span>
+</div></div>
+<div class="card"><h2>通道标记（4.7.1 说明页）</h2><div class="sub">
+  <span class="pill">dir / pm</span> 风险应用双通道 —— <span class="warn">只压一条无效</span>，
+  目录名夹零宽字符会被归一化；<span class="pill">gpi / intent / receiver</span> 包可见性；
+  <span class="pill">cgroup / ppid / avc</span> 异常进程聚类；<span class="pill">keystore / tee</span> 密钥侧信道；
+  <span class="pill">side-channel / soft-reboot</span> 时序类，先排除偶发<br>
+  文档明确未给缩写表，释义由社区实测整理，点「通道释义」看全表。
 </div></div>
 <div class="card"><h2>牵制项与排查路线</h2><div class="sub">
   <span class="pill">9 组牵制</span> Vold隔离 ↔ Misc(3)、INET_GID ↔ Zygote 存在异常、仅还原挂载 ↔ 内核卸载模块、

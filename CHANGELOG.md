@@ -82,3 +82,24 @@ WebUI shQuote 与空结果提示、update.json 与 module.prop / zipUrl 三者�
    `shQuote`，子命令名保持页面内常量；`doShow` 去掉冗余的两次赋值。
 5. 门禁新增 8 条回归断言（stats 无外层 sort、状态定序、usage 无重复 top 与过时描述、
    check 两行拆分与兜底、WebUI run(sub,arg)/shQuote(arg)、无裸拼 plan、doShow 简化）。
+
+## v1.6.0 — 通道释义与空结果修复
+
+修复 4 处 + 新增 1 项能力：
+
+1. **`hits()` 词条编号格式**：`$4` 是逗号分隔的多个编号，原来直接 `#%s` 输出
+   `#69,113,75,115`，前缀只作用于第一个。改为逐条拼成 `#69 #113 #75 #115`
+   （与 v1.4.0 修 `conflicts.tsv` 末行同类问题）。
+2. **`search` 终端侧空结果静默**：WebUI 已有友好提示，终端仍只输出一行标题。
+   补 `END { if (!hit) ... }` 提示，与 v1.4.0 的字面匹配修复配套。
+3. **`top XX` 静默空结果**：未知分组仍打标题后空转。加分组校验，明确列出
+   `P0 / P1 / all` 并返回非零；`plan` 未知设备类型也列出四种合法值。
+4. `report()` 末尾补命令引导（channels / hits / recipe）。
+5. **新增 `channels` 子命令**：4.7.1 说明页出现的 15 个通道标记
+   （dir / pm / gpi / intent / intent-profile / receiver / cgroup / ppid / avc /
+   dex2oat-flags / keystore / tee / side-channel / soft-reboot 等）逐条释义，
+   明确标注「文档未给出缩写表，释义由社区实测与行为观察整理」，不冒充官方判据。
+   WebUI 加「通道释义」按钮与说明卡。
+
+门禁新增 10 条回归断言（含 hits↔channels 覆盖一致性）（编号格式、search/top 空结果、plan 合法值、channels 命令与 16 条数据、
+WebUI 入口、report 引导），并保留 `update.json` 三者版本一致性校验。

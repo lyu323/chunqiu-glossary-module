@@ -30,6 +30,7 @@ usage() {
   echo "  recipes               列出全部配方文件"
   echo "  conflicts             互相牵制 / 二选一关系（9 组）"
   echo "  route                 4.7.1 六项异常排查路线（P0→P1）"
+  echo "  channels              通道标记释义（dir / pm / gpi / intent 等）"
   echo "  top [P0|P1|all]       优先词条（默认 P0，按实测映射去重）"
 }
 
@@ -67,8 +68,8 @@ search() {
   # 字面匹配（tolower 做大小写不敏感），不再用 ~ 正则，任意特殊字符都安全
   awk -F'\t' -v q="$1" 'BEGIN{q=tolower(q)}
     !/^#/ && (index(tolower($3),q)>0 || index(tolower($4),q)>0 || index(tolower($5),q)>0) {
-      printf "\n#%d [%s] %s\n  类别: %s\n  检测: %s\n  办法: %s\n",$1,$6,$3,$2,substr($4,1,320),substr($5,1,320)
-    }' "$ENTRIES"
+      printf "\n#%d [%s] %s\n  类别: %s\n  检测: %s\n  办法: %s\n",$1,$6,$3,$2,substr($4,1,320),substr($5,1,320); hit++
+  } END { if (!hit) print "未找到匹配词条（已按字面匹配，可换关键字或用 show <编号> 速查）" }' "$ENTRIES"
 }
 
 show() {
@@ -81,6 +82,18 @@ show() {
 
 appendix() {
   
+channels() {
+  hdr "通道标记释义（4.7.1 实测说明页）"
+  awk -F'\t' '!/^#/ && NF>=3 { printf "  %-18s %-8s %s\n",$1,$2,$3 }' "$DATA/channels.tsv"
+  echo
+  echo "来源: 检测器异常说明页的 [dir] [pm] [gpi] [intent] 等标记。"
+  echo "文档明确未给出缩写表，dir / pm 对应「pm list packages」与 /sdcard/Android/data 双通道，"
+  echo "其余为包可见性 / Intent / 时序侧信道类；释义由社区实测与行为观察整理，仅供定位参考。"
+  echo
+  echo "汇总: 用 hits 看 6 项实测各自的通道组合；用 recipe <编号> 看逐项处置配方。"
+}
+
+
 case "$1" in
     a) cat "$DATA/appendix_a.txt" ;;
     b) cat "$DATA/appendix_b.txt" ;;
@@ -101,7 +114,8 @@ plan() {
   case "$d" in
     真解锁) echo "最小完美隐藏环境: 密钥模块 + Zygisk 实现模块 + 应用隐藏模块" ;;
     假回锁|免解|自签) echo "最小完美隐藏环境: Zygisk 实现模块 + 应用隐藏模块" ;;
-    *) echo "未知设备类型，按真解锁输出" ; echo "最小完美隐藏环境: 密钥模块 + Zygisk 实现模块 + 应用隐藏模块" ;;
+    *) echo "未知设备类型「$d」（可用 真解锁 / 假回锁 / 免解 / 自签），按真解锁输出"
+       echo "最小完美隐藏环境: 密钥模块 + Zygisk 实现模块 + 应用隐藏模块" ;;
   esac
   echo "APatch / FolkPatch 用户需额外加载 NoHello.kpm 防侧信道；新版管理器可能内置 SELinux hook（需手动开启），旧版可加载 SELinux_Hook.kpm。"
   echo
@@ -176,11 +190,17 @@ safety() {
 report() {
   hdr "春秋词条 · 环境自查报告"
   stats; echo; check; echo; hdr "牵制项与无解条目"; plan 真解锁
+  echo
+  echo "通道标记释义用 channels；6 项实测索引用 hits；逐项处置用 recipe <编号>。"
 }
 
 hits() {
   hdr "检测器 4.7.1 实测异常项 → 词条索引"
-  awk -F'\t' '!/^#/ && NF>=7 {printf "\n[%s] %s  (%s)\n  通道: %s\n  词条: #%s\n  配方: recipe %d  (%s)\n  办法: %s\n",$6,$1,$2,$3,$4,++n,$7,$5}' "$DATA/detector_hits.tsv"
+  awk -F'\t' '!/^#/ && NF>=7 {
+    m=split($4,ids,","); idsTxt="";
+    for(j=1;j<=m;j++) idsTxt=idsTxt " #" ids[j];
+    printf "\n[%s] %s  (%s)\n  通道: %s\n  词条:%s\n  配方: recipe %d  (%s)\n  办法: %s\n",$6,$1,$2,$3,idsTxt,++n,$7,$5
+  }' "$DATA/detector_hits.tsv"
   echo
   echo "提示: 通道标记来自检测器说明页；文档未给出缩写表，dir / pm 对应双通道，其余属包可见性 / Intent / 时序类。"
   echo "6 项均为异常；用 recipe <编号|名称> 看逐项处置配方，配方只重组文档办法、不含写操作。"
@@ -196,6 +216,10 @@ template() {
 
 top() {
   local group="${1:-P0}"
+  case "$group" in
+    P0|P1|all) ;;
+    *) echo "未知分组: $group（可用 P0 / P1 / all）"; return 1 ;;
+  esac
   hdr "优先处理词条（4.7.1 六项实测 · 分组 $group · 去重）"
   awk -F'\t' -v g="$group" '!/^#/ && NF>=7 {
     if (g != "all" && $6 != g) next;
@@ -246,6 +270,18 @@ route() {
   echo "全程只读引导：不含任何写操作；密钥/TEE 类改完必须重启再复测，侧信道先排除偶发。"
 }
 
+channels() {
+  hdr "通道标记释义（4.7.1 实测说明页）"
+  awk -F'\t' '!/^#/ && NF>=3 { printf "  %-18s %-8s %s\n",$1,$2,$3 }' "$DATA/channels.tsv"
+  echo
+  echo "来源: 检测器异常说明页的 [dir] [pm] [gpi] [intent] 等标记。"
+  echo "文档明确未给出缩写表，dir / pm 对应「pm list packages」与 /sdcard/Android/data 双通道，"
+  echo "其余为包可见性 / Intent / 时序侧信道类；释义由社区实测与行为观察整理，仅供定位参考。"
+  echo
+  echo "汇总: 用 hits 看 6 项实测各自的通道组合；用 recipe <编号> 看逐项处置配方。"
+}
+
+
 case "$1" in
   stats) stats ;;
   cats) cats ;;
@@ -257,6 +293,7 @@ case "$1" in
   plan) plan "$2" ;;
   check) check ;;
   report) report ;;
+  channels) channels ;;
   conflicts) conflicts ;;
   route) route ;;
   recipe) recipe "$2" ;;
