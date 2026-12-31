@@ -1,0 +1,9 @@
+# 4.7.1 六项异常排查路线（只读引导，不含写操作）
+# 步骤	动作	复测要求	关联配方/子命令	文档依据
+0	记录现状：ls /data/adb/modules、Xposed 模块列表、Zygisk 排除策略、getprop | grep -iE "spoof|pihooks|pixelprops|resetprop"	先记录再改，便于二分定位	stats / check	通用排查方法
+1	完整重启一次（不是软重启/热重启），开机后等 20 秒~5 分钟系统占用回落再测	必须完整重启；消 KSU 热重启残留	recipe 1 / recipe 4	#113、mountinfo 经验值
+2	最小集复测：只保留 root 管理器 + 必需 Zygisk 提供者，重启后扫描确认命中是否仍在	每次只改一个变量	recipe 3	通用排查方法
+3	处理 P0 风险应用：FuseFixer + HMA-OSS 黑名单模式 + 模板；关伪装安装来源；限制 zygote 权限除 INET_GID 外全开	重启后复扫；若出现 Zygote 存在异常则反向取舍	hits / template / recipe 2 / conflicts	#136、#141
+4	处理 P0 异常进程：ps -ef 反查 pid，别叠加审计日志补丁类内核方案与 procguard	升级安全补丁到 2026/01/01 仅降低检出；有误报可忽略	recipe 1 / conflicts	#69、#75
+5	处理 P1 三项：Misc(a) 换/更新 LSP；TEE 判误报后更新密钥模块；TS Hook 重开或换 TEES-RS / OhMyKeymint	密钥/TEE 类改完必须重启再复测	recipe 3 / recipe 5 / recipe 6	七、Keystore
+6	二分定位：每次只启用一个模块 → 重启 → 复扫，逐步收敛到具体触发项	侧信道不稳定，同一环境多次扫描先排除偶发	conflicts / recipes	通用排查方法

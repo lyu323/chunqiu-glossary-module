@@ -29,7 +29,9 @@ usage() {
   echo "  top                   优先处理的词条（按实测命中排序）"
   echo "  recipe <编号|名称>      输出单项处置配方（6 项实测异常）"
   echo "  recipes               列出全部配方文件"
-  echo "  safety                输出用途约束与安全边界"
+  echo "  conflicts             互相牵制 / 二选一关系（9 组）"
+  echo "  route                 4.7.1 六项异常排查路线（P0→P1）"
+  echo "  top [P0|P1|all]       优先词条（默认 P0，按实测映射去重）"
 }
 
 stats() {
@@ -182,8 +184,18 @@ template() {
 }
 
 top() {
-  hdr "优先处理词条（按 4.7.1 实测）"
-  for n in 136 129 141 147 70 71 69 133 69; do show "$n" | head -9; done
+  local group="${1:-P0}"
+  hdr "优先处理词条（4.7.1 六项实测 · 分组 $group · 去重）"
+  awk -F'\t' -v g="$group" '!/^#/ && NF>=7 {
+    if (g != "all" && $6 != g) next;
+    n=split($4,a,",");
+    for(i=1;i<=n;i++) if(a[i] ~ /^[0-9]+$/ && !seen[a[i]]++) print $6, a[i]
+  }' "$DATA/detector_hits.tsv" |
+  sort -k1,1 -k2,2n | while read -r pri num; do
+    show "$num" | head -9
+  done
+  echo
+  echo "用法: top [P0|P1|all]，默认 P0；全部词条用 list / show <编号>。"
 }
 
 recipe() {
@@ -209,6 +221,20 @@ recipes() {
   echo "用法: recipe <编号|名称>；配方为文档办法重组，不含任何写操作。"
 }
 
+conflicts() {
+  hdr "互相牵制 / 二选一关系（9 组）"
+  awk -F'\t' '!/^#/ && NF>=5 {printf "\n[%d] %s  ↔  %s\n  关系: %s\n  取舍: %s\n  词条: #%s\n",NR-2,$1,$2,$3,$4,$5}' "$DATA/conflicts.tsv"
+  echo
+  echo "原则: 每次只改一个变量 → 重启 → 复扫；方向相反的条目按更优先一条取舍。"
+}
+
+route() {
+  hdr "4.7.1 六项异常排查路线（只读引导）"
+  awk -F'\t' '!/^#/ && NF>=5 {printf "\n步骤 %s · %s\n  复测: %s\n  关联: %s\n  依据: %s\n",$1,$2,$3,$4,$5}' "$DATA/route.tsv"
+  echo
+  echo "全程只读引导：不含任何写操作；密钥/TEE 类改完必须重启再复测，侧信道先排除偶发。"
+}
+
 case "$1" in
   stats) stats ;;
   cats) cats ;;
@@ -220,11 +246,13 @@ case "$1" in
   plan) plan "$2" ;;
   check) check ;;
   report) report ;;
+  conflicts) conflicts ;;
+  route) route ;;
   recipe) recipe "$2" ;;
   recipes) recipes ;;
   hits) hits ;;
   template) template ;;
-  top) top ;;
+  top) top "$2" ;;
   safety) safety ;;
   *) usage ;;
 esac

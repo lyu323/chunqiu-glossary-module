@@ -11,24 +11,37 @@ button{cursor:pointer}button:hover{border-color:var(--cyan)}input{flex:1;min-wid
 pre{white-space:pre-wrap;word-break:break-word;background:#0b1424;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:52vh;overflow:auto;font:12px/1.55 monospace;color:#cfe0ff}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#22304f;color:var(--mint);font-size:11px;margin-right:6px}
 .warn{color:var(--amber);font-size:12px}a{color:var(--cyan)}
+details{border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0;background:#111c31}
+summary{cursor:pointer;color:var(--cyan);font-size:13px;font-weight:600}
+details[open] summary{margin-bottom:8px}
 </style></head><body>
 <h1>春秋词条 · 环境自查与配置索引</h1>
 <div class="sub">文档 158 词条离线内置 · 纯只读诊断 + 配置引导 · 不自动隐藏任何检测项</div>
 <div class="card">
   <div><span class="pill">158 词条</span><span class="pill">附录 A 85 包名</span><span class="pill">附录 B 68 路径</span><span class="pill">附录 C 34 属性</span></div>
+  <details><summary>基础查询（统计 / 类别 / 自查 / 附录）</summary>
   <div class="row">
     <button onclick="run('stats')">统计</button><button onclick="run('cats')">类别</button>
     <button onclick="run('check')">只读自查</button><button onclick="run('report')">完整报告</button>
-    <button onclick="run('plan 真解锁')">真解锁清单</button><button onclick="run('plan 假回锁')">假回锁清单</button>
     <button onclick="run('appendix a')">附录A</button><button onclick="run('appendix b')">附录B</button>
-    <button onclick="run('appendix c')">附录C</button><button onclick="run('hits')">4.7.1 实测</button>
-    <button onclick="run('top')">优先词条</button><button onclick="run('recipes')">6 项配方</button>
-    <button onclick="run('recipe 2')">风险应用配方</button><button onclick="run('recipe 6')">TS Hook 配方</button><button onclick="run('template')">黑名单模板</button><button onclick="run('safety')">安全边界</button>
+    <button onclick="run('appendix c')">附录C</button><button onclick="run('safety')">安全边界</button>
+  </div></details>
+  <details open><summary>4.7.1 实测（6 项 / 配方 / 牵制 / 路线）</summary>
+  <div class="row">
+    <button onclick="run('hits')">实测索引</button><button onclick="run('recipes')">6 项配方</button>
+    <button onclick="run('conflicts')">9 组牵制</button><button onclick="run('route')">排查路线</button>
+    <button onclick="run('top')">P0 词条</button><button onclick="run('top P1')">P1 词条</button>
+    <button onclick="run('template')">黑名单模板</button>
   </div>
+  <div class="row"><select id="rcp"><option value="1">1 异常进程</option><option value="2" selected>2 风险应用</option><option value="3">3 Misc(a)</option><option value="4">4 zygote数值过大</option><option value="5">5 TEE 环境不可信</option><option value="6">6 Tricky Store Hook</option></select>
+  <button onclick="run('recipe '+document.getElementById('rcp').value)">打开配方</button></div></details>
+  <details><summary>配置清单（按设备类型）</summary>
+  <div class="row"><select id="dev"><option>真解锁</option><option>假回锁</option><option>免解</option><option>自签</option></select>
+  <button onclick="run('plan '+document.getElementById('dev').value)">生成配置清单</button></div></details>
   <div class="row"><input id="q" placeholder="搜索词条 / 检测方式 / 文档办法" onkeydown="if(event.key==='Enter')doSearch()">
   <button onclick="doSearch()">搜索</button></div>
-  <div class="row"><select id="dev"><option>真解锁</option><option>假回锁</option><option>免解</option><option>自签</option></select>
-  <button onclick="run('plan '+document.getElementById('dev').value)">生成配置清单</button></div>
+  <div class="row"><input id="num" placeholder="词条编号速查，如 136" inputmode="numeric" onkeydown="if(event.key==='Enter')doShow()">
+  <button onclick="doShow()">查词条</button></div>
 </div>
 <div class="card"><h2>4.7.1 实测异常项（6）</h2><div class="sub">
   <span class="pill">P0 异常进程</span> cgroup+PPID 聚类 / 审计日志泄露，完整重启 + ps -ef 反查<br>
@@ -38,6 +51,12 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b1424;border:1px sol
   <span class="pill">P1 TEE 环境不可信</span> 先判误报，再更新密钥模块并重启复测<br>
   <span class="pill">P1 Tricky Store Hook</span> 侧信道不稳定，换 TEESimulator-RS / OhMyKeymint<br>
   <span class="warn">6 项各有 recipe 配方，配方只重组文档办法、不含写操作</span>
+</div></div>
+<div class="card"><h2>牵制项与排查路线</h2><div class="sub">
+  <span class="pill">9 组牵制</span> Vold隔离 ↔ Misc(3)、INET_GID ↔ Zygote 存在异常、仅还原挂载 ↔ 内核卸载模块、
+  伪装安装来源 ↔ 隐藏应用列表生效2、PIF 全量覆盖 ↔ Environment spoofing(148) 等，方向相反时按更优先一条取舍<br>
+  <span class="pill">7 步路线</span> 记录现状 → 完整重启 → 最小集复测 → P0 风险应用 → P0 异常进程 → P1 三项 → 二分定位<br>
+  <span class="warn">每次只改一个变量 → 重启 → 复扫；密钥/TEE 类改完必须重启复测，侧信道先排除偶发</span>
 </div></div>
 <div class="card"><h2>输出</h2><pre id="out">点上方按钮，通过管理器在本模块目录内执行只读脚本。</pre>
 <div class="row"><button onclick="copyOut()">复制输出</button></div></div>
@@ -56,5 +75,8 @@ async function exec(cmd){
 async function run(sub){out.textContent='执行中…';out.textContent=await exec('sh '+MOD+' '+sub)}
 async function doSearch(){var q=document.getElementById('q').value.trim();if(!q){out.textContent='请输入关键字';return}
   out.textContent='执行中…';out.textContent=await exec('sh '+MOD+' search '+q.replace(/'/g,""))}
+async function doShow(){var n=document.getElementById('num').value.trim();
+  if(!/^[0-9]{1,3}$/.test(n)){out.textContent='请输入 1~3 位词条编号';return}
+  out.textContent='执行中…';out.textContent=await exec('sh '+MOD+' show '+n)}
 function copyOut(){if(navigator.clipboard)navigator.clipboard.writeText(out.textContent)}
 </script></body></html>
