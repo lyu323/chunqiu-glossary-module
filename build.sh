@@ -2,7 +2,7 @@
 # 本地复现 CI 打包：根目录精确 module.prop、全 ZIP_STORED、无符号链接、无 META-INF。
 set -e
 cd "$(dirname "$0")"
-NAME="FLASH-THIS-chunqiu-glossary-v1.3.0.zip"
+NAME="FLASH-THIS-chunqiu-glossary-v1.4.0.zip"
 python3 - "$NAME" <<'PY'
 import os,sys,zipfile
 name=sys.argv[1]

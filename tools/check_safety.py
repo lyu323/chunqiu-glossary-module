@@ -42,7 +42,7 @@ ck(len(open('data/DOCUMENT.md').read())>50000,'文档全文缺失')
 # 6) 合规声明
 ck('严禁' in open('README.md').read() and '严禁' in open('SAFETY.md').read(),'缺合规声明')
 ck('不自动隐藏' in open('README.md').read(),'缺"不自动隐藏"声明')
-# 9) v1.3.0 牵制项与路线与模板
+# 9) v1.4.0 bug 修复回归与模板
 ck(len([l for l in open('data/detector_hits.tsv').read().splitlines() if l and not l.startswith('#')])>=6,'缺 4.7.1 六项实测命中项')
 import glob as _g
 _rc=_g.glob('data/recipes/*.md')
@@ -59,13 +59,28 @@ for sub in ['hits()','template()','top()','recipe()','recipes()','conflicts()','
     ck(sub in g,'缺子命令 '+sub)
 w=open('webroot/index.html').read()
 ck('4.7.1 实测' in w and '牵制项与排查路线' in w and 'doShow' in w,'WebUI 缺 v1.3.0 卡片')
-# 11) v1.3.0 牵制项与路线
+# 11) v1.4.0 bug 修复回归
 _cf=[l for l in open('data/conflicts.tsv').read().splitlines() if l and not l.startswith('#')]
 _rt=[l for l in open('data/route.tsv').read().splitlines() if l and not l.startswith('#')]
 ck(len(_cf)>=9,'缺 9 组牵制关系'); ck(len(_rt)>=7,'缺 7 步排查路线')
 _g=open('bin/glossary.sh').read()
 ck('sort -k1,1 -k2,2n' in _g and 'top "$2"' in _g,'top 未按实测映射驱动')
 ck('136 129 141' not in _g,'top 仍为硬编码编号')
+# 12) v1.4.0 bug 修复回归断言
+ck('index(tolower(' in _g,'search/list 未改字面匹配（正则注入风险）')
+ck('grep -n -i -F --' in _g,'document 未用固定串检索')
+ck('NR-2' not in _g,'仍有 NR-2 脆弱编号（依赖注释行数）')
+ck('v1.0.0' not in _g,'usage 仍有硬编码旧版本')
+_w=open('webroot/index.html').read()
+ck('function shQuote' in _w and 'search \'+shQuote(q)' in _w,'WebUI 搜索未做 shell 引号转义')
+ck('未找到匹配词条' in _w,'WebUI 缺空结果提示')
+# 13) update.json 与 module.prop / zipUrl 一致性
+import json as _j
+_u=_j.load(open('update.json'))
+_ckv=dict(l.split('=',1) for l in open('module.prop').read().splitlines() if '=' in l)
+ck(_u['version']==_ckv['version'],'update.json 版本与 module.prop 不一致')
+ck(str(_u['versionCode'])==_ckv['versionCode'],'update.json versionCode 与 module.prop 不一致')
+ck(_u['version'] in _u['zipUrl'],'update.json zipUrl 未指向当前版本')
 # 7) 纯文本，无二进制
 for dp,dns,fns in os.walk('.'):
     if '.git' in dp: continue
@@ -77,7 +92,7 @@ for dp,dns,fns in os.walk('.'):
         ck(d!=b'\x7fELF',f'ELF 二进制: {fp}')
         ck(d[:2]!=b'PK',f'嵌套 ZIP: {fp}')
 # 8) 模块 zip
-zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.3.0.zip'
+zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.4.0.zip'
 if os.path.exists(zp):
     with zipfile.ZipFile(zp) as z:
         n=z.namelist()
@@ -89,4 +104,4 @@ if os.path.exists(zp):
         ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
 if fails:
     print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
-print('门禁通过: 158 词条 / v1.3.0 牵制项与路线 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
+print('门禁通过: 158 词条 / v1.4.0 bug 修复回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')

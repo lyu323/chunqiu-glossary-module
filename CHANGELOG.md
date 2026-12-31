@@ -43,3 +43,23 @@
   新增「牵制项与排查路线」卡
 - 门禁加断言：9 组牵制、7 步路线、top 由实测驱动且无硬编码编号、WebUI v1.3.0 元素
 - `updateJson` / `module.prop` 升到 103
+
+## v1.4.0 — bug 修复回归
+
+修复 4 处真实缺陷：
+
+1. **`search` / `list` 正则注入**：原用 awk `~ q` 把用户输入当正则，
+   搜 `GMS[` 会 `regular expression compile failed` 直接崩溃，搜 `Misc(a)` 静默漏检。
+   改为 `index(tolower(...), tolower(q))` 字面匹配，任意 `[ ( * .` 字符都安全。
+2. **`document` 正则注入**：`grep -n -i "$1"` → `grep -n -i -F -- "$1"` 固定串检索。
+3. **WebUI 搜索空格截断 / shell 拼接**：原来 `q.replace(/'/g,"")` 后裸拼进命令，
+   带空格会被截断成多参数、单引号被吞掉。新增 `shQuote()` 单引号包裹并转义内部单引号；
+   `doShow` 同样走它；空结果给友好提示；placeholder 注明支持特殊字符。
+4. **编号计数依赖注释行数**：`hits` / `recipes` / `conflicts` 用 `NR-2` 假定前面恰好
+   2 行注释，增删注释会全体错位。改为 awk 内 `++n` 独立计数。
+
+另修：`usage()` 的版本从写死 `v1.0.0` 改为读 `module.prop`；
+`conflicts.tsv` 末行词条列由「七、Keystore」规范为 `123,124,126,131`。
+
+门禁新增 10 条回归断言：字面匹配、固定串检索、无 `NR-2`、无旧版本硬编码、
+WebUI shQuote 与空结果提示、update.json 与 module.prop / zipUrl 三者版本一致。

@@ -8,4 +8,4 @@ Vold隔离已开启	Miscellaneous Check(3)	互相牵制	开启 HMA 的 Vold appd
 输入法预设	实验性环境一致性判定	触发关系	在应用隐藏模块里不要勾「输入法」预设，会触发实验性环境一致性判定	136
 PIF 全量属性覆盖	Environment spoofing(148)	触发关系	避免旧版 PIF 全量覆盖底层只读属性，仅对 GMS/Vending 按需注入，避免全局污染检测器进程视图	148
 Zygisk 排除策略	元模块挂载	同类手段	挂载类条目处理手段相同：仅还原挂载 / 换元模块(Hybrid-Mount) / PathMask·SUSFS 隐藏，按需取其一	挂载类
-密钥模块更换 keybox	attestation 状态	不可逆风险	更换 keybox / RKP 密钥 / 改回锁状态 / 改安全补丁同步会改变设备密钥与认证状态，不一定可逆，操作前评估并备份	七、Keystore
+密钥模块更换 keybox	attestation 状态	不可逆风险	更换 keybox / RKP 密钥 / 改回锁状态 / 改安全补丁同步会改变设备密钥与认证状态，不一定可逆，操作前评估并备份	123,124,126,131

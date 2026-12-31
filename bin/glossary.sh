@@ -12,7 +12,7 @@ DOC="$DATA/DOCUMENT.md"
 hdr() { echo "===== $* ====="; }
 
 usage() {
-  hdr "春秋词条 v1.0.0 · 158 词条离线索引"
+  hdr "春秋词条 $(sed -n 's/^version=//p' "$MODDIR/module.prop") · 158 词条离线索引"
   echo "用法: glossary.sh <子命令> [参数]"
   echo "  stats                 各类词条数与可解/无解/误报统计"
   echo "  list [类别关键字]      列出词条（可按类别或关键字过滤）"
@@ -50,15 +50,21 @@ cats() { hdr "类别"; awk -F'\t' '!/^#/ {print $2}' "$ENTRIES" | sort -u; }
 
 list() {
   hdr "词条列表 ${1:-全部}"
-  awk -F'\t' -v q="$1" '!/^#/ && ($2 ~ q || $3 ~ q) {printf "%3d [%s] %-6s %s\n",$1,$6,substr($2,1,12),$3}' "$ENTRIES"
+  # 字面匹配：避免用户输入 [ ( * . 等被 awk 当正则编译，导致报错或漏检
+  awk -F'\t' -v q="$1" 'BEGIN{q=tolower(q)}
+    !/^#/ && (index(tolower($2),q)>0 || index(tolower($3),q)>0) {
+      printf "%3d [%s] %-6s %s\n",$1,$6,substr($2,1,12),$3
+    }' "$ENTRIES"
 }
 
 search() {
   [ -z "$1" ] && { echo "需要关键字"; return 1; }
   hdr "搜索: $1"
-  awk -F'\t' -v q="$1" '!/^#/ && ($3 ~ q || $4 ~ q || $5 ~ q) {
-    printf "\n#%d [%s] %s\n  类别: %s\n  检测: %s\n  办法: %s\n",$1,$6,$3,$2,substr($4,1,320),substr($5,1,320)
-  }' "$ENTRIES"
+  # 字面匹配（tolower 做大小写不敏感），不再用 ~ 正则，任意特殊字符都安全
+  awk -F'\t' -v q="$1" 'BEGIN{q=tolower(q)}
+    !/^#/ && (index(tolower($3),q)>0 || index(tolower($4),q)>0 || index(tolower($5),q)>0) {
+      printf "\n#%d [%s] %s\n  类别: %s\n  检测: %s\n  办法: %s\n",$1,$6,$3,$2,substr($4,1,320),substr($5,1,320)
+    }' "$ENTRIES"
 }
 
 show() {
@@ -81,7 +87,7 @@ case "$1" in
 
 document() {
   hdr "文档原文检索 ${1:-前 60 行}"
-  if [ -n "$1" ]; then grep -n -i "$1" "$DOC" | head -40
+  if [ -n "$1" ]; then grep -n -i -F -- "$1" "$DOC" | head -40
   else head -60 "$DOC"; fi
 }
 
@@ -169,7 +175,7 @@ report() {
 
 hits() {
   hdr "检测器 4.7.1 实测异常项 → 词条索引"
-  awk -F'\t' '!/^#/ && NF>=7 {printf "\n[%s] %s  (%s)\n  通道: %s\n  词条: #%s\n  配方: recipe %d  (%s)\n  办法: %s\n",$6,$1,$2,$3,$4,NR-2,$7,$5}' "$DATA/detector_hits.tsv"
+  awk -F'\t' '!/^#/ && NF>=7 {printf "\n[%s] %s  (%s)\n  通道: %s\n  词条: #%s\n  配方: recipe %d  (%s)\n  办法: %s\n",$6,$1,$2,$3,$4,++n,$7,$5}' "$DATA/detector_hits.tsv"
   echo
   echo "提示: 通道标记来自检测器说明页；文档未给出缩写表，dir / pm 对应双通道，其余属包可见性 / Intent / 时序类。"
   echo "6 项均为异常；用 recipe <编号|名称> 看逐项处置配方，配方只重组文档办法、不含写操作。"
@@ -216,14 +222,14 @@ recipe() {
 
 recipes() {
   hdr "逐项处置配方（6 项）"
-  awk -F'\t' '!/^#/ && NF>=7 {printf "  recipe %d  [%s] %-24s → %s\n",NR-2,$6,$1,$7}' "$DATA/detector_hits.tsv"
+  awk -F'\t' '!/^#/ && NF>=7 {printf "  recipe %d  [%s] %-24s → %s\n",++n,$6,$1,$7}' "$DATA/detector_hits.tsv"
   echo
   echo "用法: recipe <编号|名称>；配方为文档办法重组，不含任何写操作。"
 }
 
 conflicts() {
   hdr "互相牵制 / 二选一关系（9 组）"
-  awk -F'\t' '!/^#/ && NF>=5 {printf "\n[%d] %s  ↔  %s\n  关系: %s\n  取舍: %s\n  词条: #%s\n",NR-2,$1,$2,$3,$4,$5}' "$DATA/conflicts.tsv"
+  awk -F'\t' '!/^#/ && NF>=5 {printf "\n[%d] %s  ↔  %s\n  关系: %s\n  取舍: %s\n  词条: #%s\n",++n,$1,$2,$3,$4,$5}' "$DATA/conflicts.tsv"
   echo
   echo "原则: 每次只改一个变量 → 重启 → 复扫；方向相反的条目按更优先一条取舍。"
 }
