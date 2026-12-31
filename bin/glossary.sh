@@ -31,6 +31,7 @@ usage() {
   echo "  conflicts             互相牵制 / 二选一关系（9 组）"
   echo "  route                 4.7.1 六项异常排查路线（P0→P1）"
   echo "  channels              通道标记释义（dir / pm / gpi / intent 等）"
+  echo "  safety                用途约束与安全边界（只读说明）"
   echo "  top [P0|P1|all]       优先词条（默认 P0，按实测映射去重）"
 }
 

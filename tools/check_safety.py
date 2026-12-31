@@ -42,7 +42,7 @@ ck(len(open('data/DOCUMENT.md').read())>50000,'文档全文缺失')
 # 6) 合规声明
 ck('严禁' in open('README.md').read() and '严禁' in open('SAFETY.md').read(),'缺合规声明')
 ck('不自动隐藏' in open('README.md').read(),'缺"不自动隐藏"声明')
-# 9) v1.7.0 安装脚本与打包内容回归与模板
+# 9) v1.8.0 子命令登记一致性与模板
 ck(len([l for l in open('data/detector_hits.tsv').read().splitlines() if l and not l.startswith('#')])>=6,'缺 4.7.1 六项实测命中项')
 import glob as _g
 _rc=_g.glob('data/recipes/*.md')
@@ -100,7 +100,6 @@ ck('END { if (!hit)' in _g6,'search 空结果无提示')
 ck('未知分组: $group' in _g6,'top 未知分组静默空结果')
 ck('可用 真解锁 / 假回锁 / 免解 / 自签' in _g6,'plan 未列出合法设备类型')
 ck('channels()' in _g6 and '  channels) channels ;;' in _g6,'缺 channels 子命令')
-_ch=_g6  # placeholder
 _chrows=[l for l in open('data/channels.tsv').read().splitlines() if l and not l.startswith('#')]
 _chtags={l.split('\t')[0] for l in _chrows}
 _hittags=set()
@@ -113,7 +112,12 @@ ck(not (_hittags-_chtags),'hits 通道标记未被 channels 释义覆盖: '+str(
 _w6=open('webroot/index.html').read()
 ck("run('channels')" in _w6 and '通道标记（4.7.1 说明页）' in _w6,'WebUI 缺通道释义入口')
 ck('通道标记释义用 channels' in _g6,'report 缺命令引导')
-# 16) v1.7.0 安装脚本与打包内容回归
+# 18) v1.8.0：usage 声明 ↔ case 分支严格一致（防加子命令漏登记帮助）
+_u=set(re.findall(r'echo "  ([a-z]+)\s',_g6.split('usage() {')[1].split('\n}')[0]))
+_cs=set(re.findall(r'^\s+([a-z]+)\)',_g6[_g6.rfind('case "$1" in'):],re.M))
+ck(_u==_cs,'usage/case 子命令不一致: 未实现='+str(sorted(_u-_cs))+' 未声明='+str(sorted(_cs-_u)))
+ck('safety' in _u,'usage 缺 safety 子命令声明')
+# 16) v1.8.0 子命令登记一致性回归
 _cu=open('customize.sh').read()
 for _l in _cu.splitlines():
     if 'ui_print' in _l: ck(_l.count('"')==2,'customize.sh ui_print 引号未配对: '+_l[:48])
@@ -123,7 +127,7 @@ for _f in ['action.sh','uninstall.sh']:
 _w7=open('webroot/index.html').read()
 ck("cmd.split('glossary.sh ')" not in _w7,'WebUI 回退仍用脆弱 split')
 # 17) zip 内条目纯文本（门禁此前只查工作区，不查打包结果）
-_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.7.0.zip'
+_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.8.0.zip'
 if os.path.exists(_zp):
     with zipfile.ZipFile(_zp) as _z:
         for _i in _z.infolist():
@@ -153,4 +157,4 @@ if os.path.exists(zp):
         ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
 if fails:
     print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
-print('门禁通过: 158 词条 / v1.7.0 安装脚本与打包内容回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
+print('门禁通过: 158 词条 / v1.8.0 子命令登记一致性回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
