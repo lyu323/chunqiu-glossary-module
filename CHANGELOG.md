@@ -103,3 +103,21 @@ WebUI shQuote 与空结果提示、update.json 与 module.prop / zipUrl 三者�
 
 门禁新增 10 条回归断言（含 hits↔channels 覆盖一致性）（编号格式、search/top 空结果、plan 合法值、channels 命令与 16 条数据、
 WebUI 入口、report 引导），并保留 `update.json` 三者版本一致性校验。
+
+## v1.7.0 — 安装脚本修复与打包内容门禁
+
+修复 3 处真实缺陷：
+
+1. **`customize.sh` 的 `ui_print` 引号未闭合**：上一版把多行变更块插进了
+   `ui_print "..."` 的引号内部，12 行说明被当成**一个带换行的超长参数**，
+   安装界面只会打印一大坨、且各行不再是独立提示。现拆成 12 条独立 `ui_print`。
+2. **`action.sh` / `uninstall.sh` 用 `MODDIR=${0%/*}`**：以相对路径调用
+   （`sh action.sh`）时 `${0%/*}` 不含斜杠会退成 `action.sh` 本身，拼出
+   `action.sh/bin/glossary.sh` 直接报错。实测复现后改为
+   `MODDIR=$(cd "$(dirname "$0")" && pwd)`，与 `glossary.sh` 写法一致。
+3. **WebUI 非 KSU 环境的回退分支**用 `cmd.split('glossary.sh ')[1]` 取子命令，
+   若查询参数里恰好含 `glossary.sh ` 会取错片段；改为直接回显完整命令。
+
+门禁新增 7 条断言：`customize.sh` 每条 `ui_print` 引号配对且不少于 10 条、
+两个脚本不用 `${0%/*}`、WebUI 无脆弱 split，以及**逐条读取 zip 内条目**确认
+无 ELF / 无嵌套 ZIP（此前只查工作区文件，打包结果是盲区）。

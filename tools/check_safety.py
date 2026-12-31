@@ -42,7 +42,7 @@ ck(len(open('data/DOCUMENT.md').read())>50000,'文档全文缺失')
 # 6) 合规声明
 ck('严禁' in open('README.md').read() and '严禁' in open('SAFETY.md').read(),'缺合规声明')
 ck('不自动隐藏' in open('README.md').read(),'缺"不自动隐藏"声明')
-# 9) v1.6.0 通道覆盖一致性与空结果回归与模板
+# 9) v1.7.0 安装脚本与打包内容回归与模板
 ck(len([l for l in open('data/detector_hits.tsv').read().splitlines() if l and not l.startswith('#')])>=6,'缺 4.7.1 六项实测命中项')
 import glob as _g
 _rc=_g.glob('data/recipes/*.md')
@@ -113,6 +113,23 @@ ck(not (_hittags-_chtags),'hits 通道标记未被 channels 释义覆盖: '+str(
 _w6=open('webroot/index.html').read()
 ck("run('channels')" in _w6 and '通道标记（4.7.1 说明页）' in _w6,'WebUI 缺通道释义入口')
 ck('通道标记释义用 channels' in _g6,'report 缺命令引导')
+# 16) v1.7.0 安装脚本与打包内容回归
+_cu=open('customize.sh').read()
+for _l in _cu.splitlines():
+    if 'ui_print' in _l: ck(_l.count('"')==2,'customize.sh ui_print 引号未配对: '+_l[:48])
+ck(_cu.count('ui_print "')>=10,'customize.sh 多行块被并进单个 ui_print')
+for _f in ['action.sh','uninstall.sh']:
+    _t=open(_f).read(); ck('cd "$(dirname "$0")" && pwd' in _t,_f+' 仍是 ${0%/*} 相对路径脆弱写法')
+_w7=open('webroot/index.html').read()
+ck("cmd.split('glossary.sh ')" not in _w7,'WebUI 回退仍用脆弱 split')
+# 17) zip 内条目纯文本（门禁此前只查工作区，不查打包结果）
+_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.7.0.zip'
+if os.path.exists(_zp):
+    with zipfile.ZipFile(_zp) as _z:
+        for _i in _z.infolist():
+            _d=_z.read(_i.filename)[:4]
+            ck(_d!=b'\x7fELF','zip 内含 ELF: '+_i.filename)
+            ck(_d[:2]!=b'PK','zip 内含嵌套 ZIP: '+_i.filename)
 # 7) 纯文本，无二进制
 for dp,dns,fns in os.walk('.'):
     if '.git' in dp: continue
@@ -124,7 +141,7 @@ for dp,dns,fns in os.walk('.'):
         ck(d!=b'\x7fELF',f'ELF 二进制: {fp}')
         ck(d[:2]!=b'PK',f'嵌套 ZIP: {fp}')
 # 8) 模块 zip
-zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.6.0.zip'
+zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.7.0.zip'
 if os.path.exists(zp):
     with zipfile.ZipFile(zp) as z:
         n=z.namelist()
@@ -136,4 +153,4 @@ if os.path.exists(zp):
         ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
 if fails:
     print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
-print('门禁通过: 158 词条 / v1.6.0 通道释义与空结果回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
+print('门禁通过: 158 词条 / v1.7.0 安装脚本与打包内容回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
