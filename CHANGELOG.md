@@ -63,3 +63,22 @@
 
 门禁新增 10 条回归断言：字面匹配、固定串检索、无 `NR-2`、无旧版本硬编码、
 WebUI shQuote 与空结果提示、update.json 与 module.prop / zipUrl 三者版本一致。
+
+## v1.5.0 — stats 定序、文案去重、参数统一转义
+
+修复 4 处缺陷 + 1 处加固：
+
+1. **`stats()` 输出结构错乱**（v1.0 起一直存在）：awk 结果整体 `| sort`，
+   把 `词条总数`、空行、`--- 类别 ---` 分隔符和类别行按字典序混排，
+   「--- 类别 ---」跑到列表末尾、「词条总数: 158」夹在类别中间。
+   改为 awk 内定序：状态按 AUTO/NOFIX/FLAKY/GUIDE，类别按 `entries.tsv` 首次出现顺序，
+   去掉外层 sort；输出与文档目录顺序一致。
+2. **`usage()` 文案重复/过时**：`top` 列了两次（其中一条还是旧版「按实测命中排序」描述），
+   `hits` 仍写「含已消失项」（v1.2.0 起已是 6 项全异常）。均修正。
+3. **`check()` 的 `adb_enabled` 拼接**：`getprop`(通常空) 与 `settings get global`
+   无分隔直接相连，有值时会连成一串无法判读；且 `getprop adb_enabled` 本就不是该设置的来源。
+   拆成两行并标明来源；`SELinux` 的 `getenforce` 失败时补 `未知` 兜底。
+4. **WebUI 可变参数未统一转义**：`run(sub,arg)` 形式，所有下拉/编号参数一律经
+   `shQuote`，子命令名保持页面内常量；`doShow` 去掉冗余的两次赋值。
+5. 门禁新增 8 条回归断言（stats 无外层 sort、状态定序、usage 无重复 top 与过时描述、
+   check 两行拆分与兜底、WebUI run(sub,arg)/shQuote(arg)、无裸拼 plan、doShow 简化）。

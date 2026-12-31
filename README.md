@@ -18,6 +18,12 @@
 - **7 组配置牵制项**（Vold 隔离、限制 zygote 权限、仅还原挂载、审计日志补丁、输入法预设、伪装安装来源等互相触发）
 - 通用排查七步、文档明确无自动解的 10 类条目、合规与安全边界
 
+## v1.5.0：统计定序与参数转义
+
+- 修 `stats` 的 `| sort` 把标题/分隔符/总数打乱（v1.0 起存在的显示 bug），改 awk 内定序
+- 修 `usage` 的 `top` 重复与 `hits` 过时描述；修 `check` 的 `adb_enabled` 拼接与 SELinux 兜底
+- WebUI 改 `run(sub,arg)`，所有可变参数统一经 `shQuote`；门禁加 8 条回归断言
+
 ## v1.4.0：bug 修复
 
 - `search` / `list` 改字面匹配，搜 `GMS[` 不再让 awk 正则编译崩溃；`document` 用 `grep -F`
@@ -47,7 +53,7 @@ WebUI 按基础 / 实测 / 配置折叠分组，加配方下拉与词条编号�
 
 ## 用法
 
-刷 `FLASH-THIS-chunqiu-glossary-v1.4.0.zip`（**不要解压**），在管理器：
+刷 `FLASH-THIS-chunqiu-glossary-v1.5.0.zip`（**不要解压**），在管理器：
 - `<> 打开` → WebUI：按钮直接查统计 / 自查 / 清单 / 附录
 - `▶ 执行` → 输出词条统计摘要
 

@@ -23,21 +23,21 @@ details[open] summary{margin-bottom:8px}
   <div class="row">
     <button onclick="run('stats')">统计</button><button onclick="run('cats')">类别</button>
     <button onclick="run('check')">只读自查</button><button onclick="run('report')">完整报告</button>
-    <button onclick="run('appendix a')">附录A</button><button onclick="run('appendix b')">附录B</button>
-    <button onclick="run('appendix c')">附录C</button><button onclick="run('safety')">安全边界</button>
+    <button onclick="run('appendix','a')">附录A</button><button onclick="run('appendix','b')">附录B</button>
+    <button onclick="run('appendix','c')">附录C</button><button onclick="run('safety')">安全边界</button>
   </div></details>
   <details open><summary>4.7.1 实测（6 项 / 配方 / 牵制 / 路线）</summary>
   <div class="row">
     <button onclick="run('hits')">实测索引</button><button onclick="run('recipes')">6 项配方</button>
     <button onclick="run('conflicts')">9 组牵制</button><button onclick="run('route')">排查路线</button>
-    <button onclick="run('top')">P0 词条</button><button onclick="run('top P1')">P1 词条</button>
+    <button onclick="run('top')">P0 词条</button><button onclick="run('top','P1')">P1 词条</button>
     <button onclick="run('template')">黑名单模板</button>
   </div>
   <div class="row"><select id="rcp"><option value="1">1 异常进程</option><option value="2" selected>2 风险应用</option><option value="3">3 Misc(a)</option><option value="4">4 zygote数值过大</option><option value="5">5 TEE 环境不可信</option><option value="6">6 Tricky Store Hook</option></select>
-  <button onclick="run('recipe '+document.getElementById('rcp').value)">打开配方</button></div></details>
+  <button onclick="run('recipe',document.getElementById('rcp').value)">打开配方</button></div></details>
   <details><summary>配置清单（按设备类型）</summary>
   <div class="row"><select id="dev"><option>真解锁</option><option>假回锁</option><option>免解</option><option>自签</option></select>
-  <button onclick="run('plan '+document.getElementById('dev').value)">生成配置清单</button></div></details>
+  <button onclick="run('plan',document.getElementById('dev').value)">生成配置清单</button></div></details>
   <div class="row"><input id="q" placeholder="字面搜索：支持空格与 [ ( 等特殊字符" onkeydown="if(event.key==='Enter')doSearch()">
   <button onclick="doSearch()">搜索</button></div>
   <div class="row"><input id="num" placeholder="词条编号速查，如 136" inputmode="numeric" onkeydown="if(event.key==='Enter')doShow()">
@@ -74,7 +74,9 @@ async function exec(cmd){
 }
 // 单引号包裹并转义内部单引号：支持空格与任意特殊字符，且不会拼出多条命令
 function shQuote(s){return "'"+String(s).replace(/'/g,"'\\''")+"'"}
-async function run(sub){out.textContent='执行中…';out.textContent=await exec('sh '+MOD+' '+sub)}
+// 所有可变参数一律经 shQuote；子命令名本身为页面内常量
+async function run(sub,arg){out.textContent='执行中…';
+  out.textContent=await exec('sh '+MOD+' '+sub+(arg===undefined?'':' '+shQuote(arg)))}
 async function doSearch(){var q=document.getElementById('q').value.trim();if(!q){out.textContent='请输入关键字';return}
   out.textContent='执行中…';
   var r=await exec('sh '+MOD+' search '+shQuote(q));
@@ -83,7 +85,6 @@ async function doShow(){var n=document.getElementById('num').value.trim();
   if(!/^[0-9]{1,3}$/.test(n)){out.textContent='请输入 1~3 位词条编号';return}
   out.textContent='执行中…';
   var r=await exec('sh '+MOD+' show '+shQuote(n));
-  out.textContent=r.trim()?'':'未找到编号 '+n+' 的词条（可用 stats 查看总数）';
-  if(r.trim())out.textContent=r}
+  out.textContent=r.trim()?r:'未找到编号 '+n+' 的词条（可用 stats 查看总数）'}
 function copyOut(){if(navigator.clipboard)navigator.clipboard.writeText(out.textContent)}
 </script></body></html>

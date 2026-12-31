@@ -24,9 +24,8 @@ usage() {
   echo "  report                输出完整可复制报告"
   echo "  appendix <a|b|c>      输出附录 A 包名 / B 路径 / C 属性"
   echo "  document [关键字]      检索文档原文（已内置全文）"
-  echo "  hits                  4.7.1 实测异常项 → 词条索引（含已消失项）"
+  echo "  hits                  4.7.1 实测 6 项异常 → 词条索引 / 通道 / 配方编号"
   echo "  template              HMA-OSS 黑名单模板文本（截图 8 包名 + 附录 A 全量）"
-  echo "  top                   优先处理的词条（按实测命中排序）"
   echo "  recipe <编号|名称>      输出单项处置配方（6 项实测异常）"
   echo "  recipes               列出全部配方文件"
   echo "  conflicts             互相牵制 / 二选一关系（9 组）"
@@ -36,12 +35,17 @@ usage() {
 
 stats() {
   hdr "词条统计"
-  awk -F'\t' '!/^#/ {n++; s[$6]++; c[$2]++} END {
-    print "词条总数: " n;
-    for (k in s) print "  状态 " k ": " s[k];
-    print "--- 类别 ---";
-    for (k in c) print "  " k ": " c[k];
-  }' "$ENTRIES" | sort
+  # 固定顺序输出：不再把整段结果交给 sort，否则标题、分隔符与总数会被字典序打乱
+  awk -F'\t' '!/^#/ {
+      n++; s[$6]++; c[$2]++; if (!($2 in order)) order[$2]=++oc
+    } END {
+      print "词条总数: " n;
+      print "";
+      split("AUTO NOFIX FLAKY GUIDE", st, " ");
+      for (i=1;i<=4;i++) { k=st[i]; if (k in s) print "  状态 " k ": " s[k] }
+      print "--- 类别 ---";
+      for (i=1;i<=oc;i++) for (k in c) if (order[k]==i) print "  " k ": " c[k];
+    }' "$ENTRIES"
   echo
   echo "状态含义: AUTO=文档给出办法 / NOFIX=待补充·无解·不提供 / FLAKY=误报·不稳定·侧信道 / GUIDE=序章·用语·附录"
 }
@@ -141,14 +145,15 @@ check() {
   echo "时间: $(date)"
   echo "内核: $(cat /proc/sys/kernel/osrelease 2>/dev/null)"
   echo "版本: $(cat /proc/version 2>/dev/null | head -1)"
-  echo "SELinux: $(getenforce 2>/dev/null || cat /proc/self/attr/current 2>/dev/null)"
+  echo "SELinux: $(getenforce 2>/dev/null || cat /proc/self/attr/current 2>/dev/null || echo 未知)"
   echo "cgroup: $(cat /proc/self/cgroup 2>/dev/null | head -1)"
   echo "mountinfo 行数: $(wc -l < /proc/self/mountinfo 2>/dev/null)"
   echo "overlay 挂载: $(grep -c overlay /proc/self/mountinfo 2>/dev/null)"
   echo "debug_ramdisk: $(grep -c debug_ramdisk /proc/self/mountinfo 2>/dev/null)"
   echo "maps 行数: $(wc -l < /proc/self/maps 2>/dev/null)"
   echo "tmp 元数据: $(stat -c '%U:%G %a %i' /data/local/tmp 2>/dev/null)"
-  echo "adb_enabled: $(getprop adb_enabled 2>/dev/null)$(settings get global adb_enabled 2>/dev/null)"
+  echo "adb_enabled(settings): $(settings get global adb_enabled 2>/dev/null || echo 未知)"
+  echo "adb_enabled(getprop): $(getprop adb_enabled 2>/dev/null)"
   echo "vold 隔离属性: $(getprop persist.sys.vold_app_data_isolation_enabled 2>/dev/null)"
   echo "vbmeta 状态: $(getprop ro.boot.verifiedbootstate 2>/dev/null) / $(getprop ro.boot.vbmeta.avb_version 2>/dev/null)"
   echo "模块目录: $(ls /data/adb/modules 2>/dev/null | wc -l) 个"
