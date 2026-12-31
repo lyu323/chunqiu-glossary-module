@@ -82,20 +82,7 @@ show() {
 }
 
 appendix() {
-  
-channels() {
-  hdr "通道标记释义（4.7.1 实测说明页）"
-  awk -F'\t' '!/^#/ && NF>=3 { printf "  %-18s %-8s %s\n",$1,$2,$3 }' "$DATA/channels.tsv"
-  echo
-  echo "来源: 检测器异常说明页的 [dir] [pm] [gpi] [intent] 等标记。"
-  echo "文档明确未给出缩写表，dir / pm 对应「pm list packages」与 /sdcard/Android/data 双通道，"
-  echo "其余为包可见性 / Intent / 时序侧信道类；释义由社区实测与行为观察整理，仅供定位参考。"
-  echo
-  echo "汇总: 用 hits 看 6 项实测各自的通道组合；用 recipe <编号> 看逐项处置配方。"
-}
-
-
-case "$1" in
+  case "$1" in
     a) cat "$DATA/appendix_a.txt" ;;
     b) cat "$DATA/appendix_b.txt" ;;
     c) cat "$DATA/appendix_c.txt" ;;

@@ -117,7 +117,21 @@ _u=set(re.findall(r'echo "  ([a-z]+)\s',_g6.split('usage() {')[1].split('\n}')[0
 _cs=set(re.findall(r'^\s+([a-z]+)\)',_g6[_g6.rfind('case "$1" in'):],re.M))
 ck(_u==_cs,'usage/case 子命令不一致: 未实现='+str(sorted(_u-_cs))+' 未声明='+str(sorted(_cs-_u)))
 ck('safety' in _u,'usage 缺 safety 子命令声明')
-# 16) v1.8.0 子命令登记一致性回归
+# 19) v1.9.0：函数定义不得嵌套、不得重复（上版把 channels() 插进了 appendix() 体内）
+_defs=re.findall(r'(?m)^([a-z]+)\(\) \{',_g6)
+ck(len(_defs)==len(set(_defs)),'存在重复函数定义: '+str([d for d in _defs if _defs.count(d)>1]))
+_lines=_g6.splitlines(); _infunc=False; _nested=[]
+for _l in _lines:
+    if re.match(r'^[a-z]+\(\) \{',_l):
+        if '}' in _l: continue  # 单行函数（hdr / cats），不进入块
+        if _infunc: _nested.append(_l.strip()[:30])
+        _infunc=True; continue
+    if _infunc and _l=='}': _infunc=False
+ck(not _nested,'函数体嵌套定义: '+str(_nested))
+ck(_g6.count('channels() {')==1,'channels 定义数异常')
+_ap=_g6[_g6.find('appendix() {'):_g6.find('document() {')]
+ck('channels() {' not in _ap,'appendix() 内仍嵌着 channels()')
+# 16) v1.9.0 脚本结构与子命令登记回归
 _cu=open('customize.sh').read()
 for _l in _cu.splitlines():
     if 'ui_print' in _l: ck(_l.count('"')==2,'customize.sh ui_print 引号未配对: '+_l[:48])
@@ -127,7 +141,7 @@ for _f in ['action.sh','uninstall.sh']:
 _w7=open('webroot/index.html').read()
 ck("cmd.split('glossary.sh ')" not in _w7,'WebUI 回退仍用脆弱 split')
 # 17) zip 内条目纯文本（门禁此前只查工作区，不查打包结果）
-_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.8.0.zip'
+_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.9.0.zip'
 if os.path.exists(_zp):
     with zipfile.ZipFile(_zp) as _z:
         for _i in _z.infolist():
@@ -157,4 +171,4 @@ if os.path.exists(zp):
         ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
 if fails:
     print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
-print('门禁通过: 158 词条 / v1.8.0 子命令登记一致性回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
+print('门禁通过: 158 词条 / v1.9.0 脚本结构与子命令登记回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
