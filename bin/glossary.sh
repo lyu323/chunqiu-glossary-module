@@ -1,0 +1,175 @@
+#!/system/bin/sh
+# 春秋词条 · 环境自查与配置索引（全只读）
+#
+# 严格只读：cat / ls / stat / id / getprop / grep / awk / sed / wc / date。
+# 不写属性、不删目录、不改权限、不刷模块、不重启、不注入、不联网。
+# 词条数据来自公开文档《春秋检测项解决方案（跟进最新版本）中文版》。
+MODDIR=$(cd "$(dirname "$0")/.." && pwd)
+DATA="$MODDIR/data"
+ENTRIES="$DATA/entries.tsv"
+DOC="$DATA/DOCUMENT.md"
+
+hdr() { echo "===== $* ====="; }
+
+usage() {
+  hdr "春秋词条 v1.0.0 · 158 词条离线索引"
+  echo "用法: glossary.sh <子命令> [参数]"
+  echo "  stats                 各类词条数与可解/无解/误报统计"
+  echo "  list [类别关键字]      列出词条（可按类别或关键字过滤）"
+  echo "  search <关键字>        在词条 / 检测方式 / 文档办法里搜索"
+  echo "  show <编号>            显示一条词条的完整信息"
+  echo "  cats                  列出全部类别"
+  echo "  plan [设备类型]        按设备类型输出配置清单与牵制项"
+  echo "  check                 本机只读信号自查（不判定命中）"
+  echo "  report                输出完整可复制报告"
+  echo "  appendix <a|b|c>      输出附录 A 包名 / B 路径 / C 属性"
+  echo "  document [关键字]      检索文档原文（已内置全文）"
+  echo "  safety                输出用途约束与安全边界"
+}
+
+stats() {
+  hdr "词条统计"
+  awk -F'\t' '!/^#/ {n++; s[$6]++; c[$2]++} END {
+    print "词条总数: " n;
+    for (k in s) print "  状态 " k ": " s[k];
+    print "--- 类别 ---";
+    for (k in c) print "  " k ": " c[k];
+  }' "$ENTRIES" | sort
+  echo
+  echo "状态含义: AUTO=文档给出办法 / NOFIX=待补充·无解·不提供 / FLAKY=误报·不稳定·侧信道 / GUIDE=序章·用语·附录"
+}
+
+cats() { hdr "类别"; awk -F'\t' '!/^#/ {print $2}' "$ENTRIES" | sort -u; }
+
+list() {
+  hdr "词条列表 ${1:-全部}"
+  awk -F'\t' -v q="$1" '!/^#/ && ($2 ~ q || $3 ~ q) {printf "%3d [%s] %-6s %s\n",$1,$6,substr($2,1,12),$3}' "$ENTRIES"
+}
+
+search() {
+  [ -z "$1" ] && { echo "需要关键字"; return 1; }
+  hdr "搜索: $1"
+  awk -F'\t' -v q="$1" '!/^#/ && ($3 ~ q || $4 ~ q || $5 ~ q) {
+    printf "\n#%d [%s] %s\n  类别: %s\n  检测: %s\n  办法: %s\n",$1,$6,$3,$2,substr($4,1,320),substr($5,1,320)
+  }' "$ENTRIES"
+}
+
+show() {
+  [ -z "$1" ] && { echo "需要编号"; return 1; }
+  awk -F'\t' -v n="$1" '!/^#/ && $1==n {
+    print "===== #" $1 " " $3 " ====="; print "类别: " $2; print "状态: " $6;
+    print ""; print "检测方式:"; print "  " $4; print ""; print "文档办法:"; print "  " $5;
+  }' "$ENTRIES"
+}
+
+appendix() {
+  case "$1" in
+    a) cat "$DATA/appendix_a.txt" ;;
+    b) cat "$DATA/appendix_b.txt" ;;
+    c) cat "$DATA/appendix_c.txt" ;;
+    *) echo "用法: appendix <a|b|c>" ;;
+  esac
+}
+
+document() {
+  hdr "文档原文检索 ${1:-前 60 行}"
+  if [ -n "$1" ]; then grep -n -i "$1" "$DOC" | head -40
+  else head -60 "$DOC"; fi
+}
+
+plan() {
+  d=${1:-真解锁}
+  hdr "配置清单 · 设备类型: $d"
+  case "$d" in
+    真解锁) echo "最小完美隐藏环境: 密钥模块 + Zygisk 实现模块 + 应用隐藏模块" ;;
+    假回锁|免解|自签) echo "最小完美隐藏环境: Zygisk 实现模块 + 应用隐藏模块" ;;
+    *) echo "未知设备类型，按真解锁输出" ; echo "最小完美隐藏环境: 密钥模块 + Zygisk 实现模块 + 应用隐藏模块" ;;
+  esac
+  echo "APatch / FolkPatch 用户需额外加载 NoHello.kpm 防侧信道；新版管理器可能内置 SELinux hook（需手动开启），旧版可加载 SELinux_Hook.kpm。"
+  echo
+  hdr "一、模块正确配置"
+  echo "  密钥模块: 目标应用写入包名列表(target.txt 或 WebUI)；正确配置安全补丁日期或直接删除 security_patch.txt；boot hash 通常自动"
+  echo "  Zygisk 实现模块: 开启「使用 Zygisk 连接器」与「使用匿名内存」；「仅还原挂载」可能与管理器「内核卸载模块」冲突，二选一"
+  echo "  应用隐藏模块: 黑名单模式=开启该模式的应用看不到黑名单模板内应用；白名单模式=只看得到白名单模板内应用"
+  echo
+  hdr "二、配置牵制项（不要同时开，按更优先一条取舍）"
+  echo "  Vold appdata 隔离 <-> Vold隔离已开启"
+  echo "  Miscellaneous Check(3) <-> Vold隔离已开启"
+  echo "  限制 zygote 权限(除 INET_GID 外全开) <-> Zygote 存在异常(关 INET_GID)"
+  echo "  「仅还原挂载」<-> 管理器「内核卸载模块」"
+  echo "  审计日志补丁类内核方案 <-> 环境伪造"
+  echo "  HMA 黑名单 + 输入法预设 <-> 实验性环境一致性判定"
+  echo "  伪装安装来源 <-> 隐藏应用列表生效2"
+  echo
+  hdr "三、通用排查方法"
+  echo "  1 记录现状: 模块列表 / Xposed 模块 / Zygisk 排除策略 / 伪装类属性"
+  echo "  2 最小集复测: 只留 root 管理器 + 必需的 Zygisk 提供者，重启后扫描"
+  echo "  3 二分定位: 每次只启用一个模块 -> 重启 -> 复扫"
+  echo "  4 挂载类条目优先动: 元模块 / 排除策略 / 内核级隐藏"
+  echo "  5 密钥 / TEE 类改动后必须重启再复测"
+  echo "  6 侧信道 / 不稳定项: 先排除偶发再定位"
+  echo
+  hdr "四、文档明确无自动解的条目（只作定位 / 忽略）"
+  echo "  ROM detected (a) 无解决方案；异常进程0000 依赖安全漏洞（安全补丁 2026/01/01 仅降低检出，Android 17 才彻底修）"
+  echo "  Looper fd图异常 修复方法未知；检测失败 不是命中；Superkey 检测 暂无应对模块"
+  echo "  具有ROOT权限的进程 不提供解决方案；Mount Detector 多组与不一致的挂载 待补充"
+  echo "  Tampered Attestation Key(16/31) 纯误报居多；设备为模拟器 / L1 不符 原厂机也会概率命中"
+  echo
+  hdr "五、附录"
+  echo "  附录 A $(grep -c '^' "$DATA/appendix_a.txt") 行 · 附录 B $(grep -c '^' "$DATA/appendix_b.txt") 行 · 附录 C $(grep -c '^' "$DATA/appendix_c.txt") 行"
+  echo "  用 appendix <a|b|c> 查看；附录 B/C 为只读比对，不要删 /proc /sys /dev /system"
+  echo
+  safety
+}
+
+check() {
+  hdr "本机只读信号自查（不判定命中，仅供定位）"
+  echo "时间: $(date)"
+  echo "内核: $(cat /proc/sys/kernel/osrelease 2>/dev/null)"
+  echo "版本: $(cat /proc/version 2>/dev/null | head -1)"
+  echo "SELinux: $(getenforce 2>/dev/null || cat /proc/self/attr/current 2>/dev/null)"
+  echo "cgroup: $(cat /proc/self/cgroup 2>/dev/null | head -1)"
+  echo "mountinfo 行数: $(wc -l < /proc/self/mountinfo 2>/dev/null)"
+  echo "overlay 挂载: $(grep -c overlay /proc/self/mountinfo 2>/dev/null)"
+  echo "debug_ramdisk: $(grep -c debug_ramdisk /proc/self/mountinfo 2>/dev/null)"
+  echo "maps 行数: $(wc -l < /proc/self/maps 2>/dev/null)"
+  echo "tmp 元数据: $(stat -c '%U:%G %a %i' /data/local/tmp 2>/dev/null)"
+  echo "adb_enabled: $(getprop adb_enabled 2>/dev/null)$(settings get global adb_enabled 2>/dev/null)"
+  echo "vold 隔离属性: $(getprop persist.sys.vold_app_data_isolation_enabled 2>/dev/null)"
+  echo "vbmeta 状态: $(getprop ro.boot.verifiedbootstate 2>/dev/null) / $(getprop ro.boot.vbmeta.avb_version 2>/dev/null)"
+  echo "模块目录: $(ls /data/adb/modules 2>/dev/null | wc -l) 个"
+  echo "Android/data 条目: $(ls /sdcard/Android/data 2>/dev/null | wc -l) 个"
+  echo "密钥模块目录: $(ls -d /data/adb/tricky_store /data/adb/teesimulator 2>/dev/null | wc -l) 个"
+  echo
+  echo "提示: 自查结果与检测器实际结果不是同一判据；不稳定 / 侧信道项先排除偶发。"
+}
+
+safety() {
+  hdr "用途约束与安全边界"
+  echo "  仅面向 Android 技术爱好者，用于技术学习、环境研究与自查定位。"
+  echo "  严禁用于绕过应用反作弊、规避风控机制、游戏作弊等违法违规场景。"
+  echo "  本模块纯文本、零权限、零联网、零后台服务、零开机自启、零注入、零 hook。"
+  echo "  不自动隐藏任何检测项：不写属性、不删目录、不改权限、不刷模块、不重启、不改系统分区。"
+  echo "  文档方案受 ROM / 内核 / 管理器 / 模块组合影响，存在误报与偶发命中，不保证完全生效。"
+  echo "  文档中大量词条标注「待补充 / 无解决方案 / 误报 / 不稳定」，不存在把全部词条一次性隐藏的可行方案。"
+}
+
+report() {
+  hdr "春秋词条 · 环境自查报告"
+  stats; echo; check; echo; hdr "牵制项与无解条目"; plan 真解锁
+}
+
+case "$1" in
+  stats) stats ;;
+  cats) cats ;;
+  list) list "$2" ;;
+  search) search "$2" ;;
+  show) show "$2" ;;
+  appendix) appendix "$2" ;;
+  document) document "$2" ;;
+  plan) plan "$2" ;;
+  check) check ;;
+  report) report ;;
+  safety) safety ;;
+  *) usage ;;
+esac

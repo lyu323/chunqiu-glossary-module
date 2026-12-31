@@ -1,0 +1,63 @@
+# 春秋词条 · 环境自查与配置索引（chunqiu_glossary）
+
+一个 **KernelSU / Magisk 兼容的纯文本模块**：把公开文档
+《[春秋检测项解决方案（跟进最新版本）中文版](https://mingzun09.github.io/Chunqiu-Detector-Problem-solution/#/language/answer_zh)》
+（核对版本 4.6.6 / 79）的 **158 个词条全部内置离线**，提供逐条状态、只读自查与配置引导。
+
+## 先说清楚：不是"一键全隐藏"模块（不自动隐藏）
+
+文档自身有 **93 条**标注「待补充 / 暂时未知 / 无解决方案 / 不提供解决方案」，
+**18 条**属误报、侧信道或不稳定检测，另有多组配置互相牵制；文档声明里也写明
+「解决办法不保证完全生效」「检测结果仅作调试参考」。因此**不存在一个能把全部词条
+一次性隐藏的模块**，声称能做到的反而是不可信的。本模块交付的是可信的那部分：
+
+- 全部 **158 词条**离线索引（`data/entries.tsv`）+ 文档全文（`data/DOCUMENT.md`）
+- 每条标注状态：`AUTO`(38 有文档办法) / `NOFIX`(93 无解·待补充) / `FLAKY`(18 误报·不稳定) / `GUIDE`(9 序章·用语·附录)
+- 附录 A **85** 个风险包名、附录 B **68** 条可疑路径、附录 C **34** 个被检查属性
+- 按四型设备（真解锁 / 假回锁 / 免解 / 自签）输出「最小完美隐藏环境」与模块正确配置清单
+- **7 组配置牵制项**（Vold 隔离、限制 zygote 权限、仅还原挂载、审计日志补丁、输入法预设、伪装安装来源等互相触发）
+- 通用排查七步、文档明确无自动解的 10 类条目、合规与安全边界
+
+## 用法
+
+刷 `FLASH-THIS-chunqiu-glossary-v1.0.0.zip`（**不要解压**），在管理器：
+- `<> 打开` → WebUI：按钮直接查统计 / 自查 / 清单 / 附录
+- `▶ 执行` → 输出词条统计摘要
+
+或终端（只读，无需 root 也能跑大部分）：
+```
+sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh stats
+sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh search 风险应用
+sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh show 136
+sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh plan 真解锁
+sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh check
+sh /data/adb/modules/chunqiu_glossary/bin/glossary.sh report
+```
+
+子命令：`stats` / `cats` / `list [关键字]` / `search <词>` / `show <编号>` / `plan [设备]` /
+`check` / `report` / `appendix <a|b|c>` / `document [关键字]` / `safety`。
+
+## 安全边界（CI 强制断言）
+
+- 纯文本：无二进制、无 .so、无 .dex、无 apk、无 ELF
+- 零联网：脚本无 `curl` / `wget` / `nc` / 网络调用，WebUI 无任何外链资源
+- 零后台、零开机自启：无 `service.sh`、无 `post-fs-data.sh`、无静态广播 / 服务
+- 全只读：脚本只用 `cat` / `ls` / `stat` / `id` / `getprop` / `settings get` / `grep` / `awk` / `sed` / `wc` / `date`
+  **不写属性、不删目录、不改权限、不刷模块、不重启、不改系统分区、不注入、不 hook**
+- 不内置 keybox、闭源模块、指纹、提权利用、绕过检测代码
+- 用途约束同文档：仅面向 Android 技术爱好者做技术学习、环境研究与自查定位；
+  **严禁用于绕过应用反作弊、规避风控机制、游戏作弊等违法违规场景**
+
+## 构建
+
+```bash
+bash build.sh                 # 生成 FLASH-THIS-*.zip（全 ZIP_STORED）
+python3 tools/check_safety.py # 安全与规范门禁
+```
+
+CI 在每次 push / tag 跑门禁与打包，tag 发布 Release 并生成 `SHA256SUMS.txt`。
+
+## 致谢与许可
+
+词条内容来自 [mingzun09/Chunqiu-Detector-Problem-solution](https://github.com/mingzun09/Chunqiu-Detector-Problem-solution)，
+仅作离线索引与技术学习用途；原文档版权归原作者。模块脚本与 WebUI 为本项目自写，MIT。

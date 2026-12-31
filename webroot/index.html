@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>春秋词条 · 环境自查与配置索引</title>
+<style>
+:root{--bg:#0d1220;--card:#18223a;--line:#2a3a5c;--fg:#e8f0ff;--sub:#9fb0cf;--mint:#43d9a3;--cyan:#58cde4;--amber:#ffb454}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:linear-gradient(160deg,#0d1220,#131d33 55%,#0b1626);color:var(--fg);font:14px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}
+h1{font-size:19px;margin:0 0 4px}h2{font-size:14px;margin:16px 0 8px;color:var(--cyan)}
+.sub{color:var(--sub);font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button,select,input{font:inherit;color:var(--fg);background:#22304f;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}input{flex:1;min-width:140px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b1424;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:52vh;overflow:auto;font:12px/1.55 monospace;color:#cfe0ff}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#22304f;color:var(--mint);font-size:11px;margin-right:6px}
+.warn{color:var(--amber);font-size:12px}a{color:var(--cyan)}
+</style></head><body>
+<h1>春秋词条 · 环境自查与配置索引</h1>
+<div class="sub">文档 158 词条离线内置 · 纯只读诊断 + 配置引导 · 不自动隐藏任何检测项</div>
+<div class="card">
+  <div><span class="pill">158 词条</span><span class="pill">附录 A 85 包名</span><span class="pill">附录 B 68 路径</span><span class="pill">附录 C 34 属性</span></div>
+  <div class="row">
+    <button onclick="run('stats')">统计</button><button onclick="run('cats')">类别</button>
+    <button onclick="run('check')">只读自查</button><button onclick="run('report')">完整报告</button>
+    <button onclick="run('plan 真解锁')">真解锁清单</button><button onclick="run('plan 假回锁')">假回锁清单</button>
+    <button onclick="run('appendix a')">附录A</button><button onclick="run('appendix b')">附录B</button>
+    <button onclick="run('appendix c')">附录C</button><button onclick="run('safety')">安全边界</button>
+  </div>
+  <div class="row"><input id="q" placeholder="搜索词条 / 检测方式 / 文档办法" onkeydown="if(event.key==='Enter')doSearch()">
+  <button onclick="doSearch()">搜索</button></div>
+  <div class="row"><select id="dev"><option>真解锁</option><option>假回锁</option><option>免解</option><option>自签</option></select>
+  <button onclick="run('plan '+document.getElementById('dev').value)">生成配置清单</button></div>
+</div>
+<div class="card"><h2>输出</h2><pre id="out">点上方按钮，通过管理器在本模块目录内执行只读脚本。</pre>
+<div class="row"><button onclick="copyOut()">复制输出</button></div></div>
+<div class="card"><h2>边界</h2><div class="sub">
+仅用于技术学习、环境研究与自查定位；严禁用于绕过应用反作弊、规避风控机制、游戏作弊。<br>
+纯文本、零联网、零后台、零自启、零注入、零 hook；不写属性、不删目录、不改权限、不刷模块、不重启。<br>
+文档里 93 条标注「待补充 / 无解 / 不提供解决方案」、18 条属误报或不稳定，<span class="warn">不存在把全部词条一次性隐藏的可行方案</span>。
+</div></div>
+<script>
+var MOD='/data/adb/modules/chunqiu_glossary/bin/glossary.sh';
+var out=document.getElementById('out');
+async function exec(cmd){
+  if(typeof ksu!=='undefined'&&ksu.exec){try{return await ksu.exec(cmd)}catch(e){return '执行失败: '+e}}
+  return '当前环境不是 KernelSU WebUI。\n请在终端执行:\n  sh '+MOD+' '+cmd.split('glossary.sh ')[1];
+}
+async function run(sub){out.textContent='执行中…';out.textContent=await exec('sh '+MOD+' '+sub)}
+async function doSearch(){var q=document.getElementById('q').value.trim();if(!q){out.textContent='请输入关键字';return}
+  out.textContent='执行中…';out.textContent=await exec('sh '+MOD+' search '+q.replace(/'/g,""))}
+function copyOut(){if(navigator.clipboard)navigator.clipboard.writeText(out.textContent)}
+</script></body></html>

@@ -1,0 +1,7 @@
+id=chunqiu_glossary
+name=春秋词条 · 环境自查与配置索引
+version=v1.0.0
+versionCode=100
+author=lyu323
+description=文档 158 词条离线索引 + 逐条状态 + 只读自查 + 配置引导；纯文本零联网零注入，不自动隐藏任何检测项
+updateJson=https://raw.githubusercontent.com/lyu323/chunqiu-glossary-module/main/update.json

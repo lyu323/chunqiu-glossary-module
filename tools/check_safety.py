@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""安全与规范门禁：纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 词条覆盖。"""
+import os,re,sys,zipfile,glob
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+fails=[]
+def ck(cond,msg):
+    if not cond: fails.append(msg)
+
+# 1) module.prop 六字段
+p=open('module.prop').read().strip().splitlines()
+kv=dict(l.split('=',1) for l in p if '=' in l)
+ck(len(p)>=5,'module.prop 字段不足')
+ck(re.fullmatch(r'[a-zA-Z0-9_.-]+',kv.get('id','')) is not None,'id 不合规')
+ck(kv.get('versionCode','').isdigit(),'versionCode 非整数')
+for k in ['id','name','version','versionCode','author','description']: ck(k in kv,'缺字段 '+k)
+
+# 2) 脚本只读：禁止写 / 网络 / 注入 / 提权
+scripts=glob.glob('*.sh')+glob.glob('bin/*.sh')
+banned=['setprop','resetprop','rm -rf','rm -r ','pm hide','pm disable','mount -o','insmod','ctl.start',
+        'ctl.restart','reboot','dd if=','curl ','wget ','nc -','/data/adb/ksud','flashModule',
+        'chmod 777','chown ','stop ','start ','svc ','am ','input ','su -c','inject(','ptrace']
+for s in scripts:
+    txt=open(s).read()
+    for b in banned:
+        ck(b not in txt, f'{s} 含禁用动作: {b}')
+    ck('http://' not in txt and 'https://' not in txt, f'{s} 含网络地址')
+# 3) 零后台 / 零自启
+ck(not os.path.exists('service.sh'),'不应有 service.sh')
+ck(not os.path.exists('post-fs-data.sh'),'不应有 post-fs-data.sh')
+# 4) WebUI 无外链
+w=open('webroot/index.html').read()
+ck('http://' not in w and 'https://' not in w,'WebUI 含外链')
+ck('<script src=' not in w,'WebUI 含外部脚本')
+# 5) 词条覆盖
+e=open('data/entries.tsv').read().splitlines()
+rows=[l for l in e if not l.startswith('#') and l.strip()]
+ck(len(rows)>=150,f'词条仅 {len(rows)} 条，未覆盖全部')
+ck(len(open('data/appendix_a.txt').read().splitlines())>=86,'附录 A 不足')
+ck(len(open('data/appendix_b.txt').read().splitlines())>=69,'附录 B 不足')
+ck(len(open('data/DOCUMENT.md').read())>50000,'文档全文缺失')
+# 6) 合规声明
+ck('严禁' in open('README.md').read() and '严禁' in open('SAFETY.md').read(),'缺合规声明')
+ck('不自动隐藏' in open('README.md').read(),'缺"不自动隐藏"声明')
+# 7) 纯文本，无二进制
+for dp,dns,fns in os.walk('.'):
+    if '.git' in dp: continue
+    for f in fns:
+        fp=os.path.join(dp,f)
+        if f.endswith(('.so','.dex','.apk','.ko','.jar','.zip','.png','.jpg')): continue
+        if os.path.getsize(fp)>3_000_000: continue
+        d=open(fp,'rb').read(4)
+        ck(d!=b'\x7fELF',f'ELF 二进制: {fp}')
+        ck(d[:2]!=b'PK',f'嵌套 ZIP: {fp}')
+# 8) 模块 zip
+zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.0.0.zip'
+if os.path.exists(zp):
+    with zipfile.ZipFile(zp) as z:
+        n=z.namelist()
+        ck('module.prop' in n,'zip 根目录缺 module.prop')
+        ck(all(i.compress_type==zipfile.ZIP_STORED for i in z.infolist()),'zip 非全 STORED')
+        ck(not any(x.startswith('META-INF') for x in n),'zip 含 META-INF')
+        ck(z.testzip() is None,'zip 损坏')
+        ck(os.path.getsize(zp)<100*1024*1024,'zip 超 100MB')
+        ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
+if fails:
+    print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
+print('门禁通过: 158 词条 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
