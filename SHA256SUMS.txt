@@ -1,1 +1,1 @@
-ad32fc4d40bfd5904299fef0f059d7e3e6900ed3f111b93708a0435affbba5cd  FLASH-THIS-chunqiu-glossary-v1.4.0.zip
+073d0eb7db81cddcb5cc72fc46d3fbb1b5419718fca405abc2883800a825717c  FLASH-THIS-chunqiu-glossary-v1.5.0.zip
