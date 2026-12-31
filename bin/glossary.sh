@@ -32,6 +32,7 @@ usage() {
   echo "  route                 4.7.1 六项异常排查路线（P0→P1）"
   echo "  channels              通道标记释义（dir / pm / gpi / intent 等）"
   echo "  safety                用途约束与安全边界（只读说明）"
+  echo "  system                模块结构与子命令登记自检（只读）"
   echo "  top [P0|P1|all]       优先词条（默认 P0，按实测映射去重）"
 }
 
@@ -270,6 +271,21 @@ channels() {
 }
 
 
+system() {
+  hdr "模块结构自检（只读）"
+  echo "版本: $(grep '^version=' "$MODDIR/module.prop" 2>/dev/null | cut -d= -f2)"
+  echo "词条: $(awk '!/^#/ && NF' "$ENTRIES" | wc -l) 条 · 状态 4 类"
+  echo "附录: A $(grep -c '^' "$DATA/appendix_a.txt") 行 / B $(grep -c '^' "$DATA/appendix_b.txt") 行 / C $(grep -c '^' "$DATA/appendix_c.txt") 行"
+  echo "通道释义: $(awk '!/^#/ && NF>=3' "$DATA/channels.tsv" | wc -l) 条"
+  echo "实测映射: $(awk '!/^#/ && NF>=7' "$DATA/detector_hits.tsv" | wc -l) 项"
+  echo "处置配方: $(ls "$DATA/recipes" 2>/dev/null | wc -l) 份"
+  echo "牵制关系: $(awk '!/^#/ && NF>=5' "$DATA/conflicts.tsv" | wc -l) 组"
+  echo "排查路线: $(awk '!/^#/ && NF>=5' "$DATA/route.tsv" | wc -l) 步"
+  echo "函数定义: $(grep -cE '^[a-z]+\(\) \{' "$0") 个 · 分发分支 $(awk '/^case "\$1" in/{f=1;next} f&&/^  [a-z]+\) /{n++} END{print n+0}' "$0") 个"
+  echo "结构: 纯文本 / 零联网 / 零后台 / 零写操作；门禁校验 usage 与分发集合一致"
+}
+
+
 case "$1" in
   stats) stats ;;
   cats) cats ;;
@@ -290,5 +306,6 @@ case "$1" in
   template) template ;;
   top) top "$2" ;;
   safety) safety ;;
+  system) system ;;
   *) usage ;;
 esac

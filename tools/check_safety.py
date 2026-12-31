@@ -129,9 +129,11 @@ for _l in _lines:
     if _infunc and _l=='}': _infunc=False
 ck(not _nested,'函数体嵌套定义: '+str(_nested))
 ck(_g6.count('channels() {')==1,'channels 定义数异常')
+ck('$MODDIR/module.prop' in _g6,'system 子命令引用了未定义的 MODPROP 变量')
+ck('system) system ;;' in _g6 and 'echo "  system ' in _g6,'system 子命令登记不完整')
 _ap=_g6[_g6.find('appendix() {'):_g6.find('document() {')]
 ck('channels() {' not in _ap,'appendix() 内仍嵌着 channels()')
-# 16) v1.9.0 脚本结构与子命令登记回归
+# 16) v1.10.0 结构自检与登记回归
 _cu=open('customize.sh').read()
 for _l in _cu.splitlines():
     if 'ui_print' in _l: ck(_l.count('"')==2,'customize.sh ui_print 引号未配对: '+_l[:48])
@@ -141,7 +143,7 @@ for _f in ['action.sh','uninstall.sh']:
 _w7=open('webroot/index.html').read()
 ck("cmd.split('glossary.sh ')" not in _w7,'WebUI 回退仍用脆弱 split')
 # 17) zip 内条目纯文本（门禁此前只查工作区，不查打包结果）
-_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.9.0.zip'
+_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.10.0.zip'
 if os.path.exists(_zp):
     with zipfile.ZipFile(_zp) as _z:
         for _i in _z.infolist():
@@ -171,4 +173,4 @@ if os.path.exists(zp):
         ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
 if fails:
     print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
-print('门禁通过: 158 词条 / v1.9.0 脚本结构与子命令登记回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
+print('门禁通过: 158 词条 / v1.10.0 结构自检与登记回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')

@@ -1,9 +1,10 @@
 #!/system/bin/sh
 # 安装期只输出说明，不写系统分区、不改属性、不删目录、不启动服务。
-ui_print "- 春秋词条 · 环境自查与配置索引 v1.9.0"
+ui_print "- 春秋词条 · 环境自查与配置索引 v1.10.0"
 ui_print "- 内置文档全部 158 词条（含附录 A/B/C）"
 ui_print "- 纯只读诊断 + 配置引导，不自动隐藏任何检测项"
 ui_print "- 用途：技术学习 / 环境研究与自查定位"
+ui_print "- 新增 system 结构自检子命令（词条/附录/配方/牵制/登记数一键汇总）"
 ui_print "- 修脚本结构：channels() 曾被嵌进 appendix() 体内，已拆为顶层单定义"
 ui_print "- 修 usage 缺 safety 声明；门禁加 usage↔case 一致性断言"
 ui_print "- 新增 channels：4.7.1 说明页 15 个通道标记释义（文档未给缩写表，社区实测整理）"
