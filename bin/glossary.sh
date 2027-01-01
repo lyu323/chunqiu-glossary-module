@@ -156,7 +156,7 @@ check() {
   echo "maps 行数: $(wc -l < /proc/self/maps 2>/dev/null)"
   echo "tmp 元数据: $(stat -c '%U:%G %a %i' /data/local/tmp 2>/dev/null)"
   echo "adb_enabled(settings): $(settings get global adb_enabled 2>/dev/null || echo 未知)"
-  echo "adb_enabled(getprop): $(getprop adb_enabled 2>/dev/null)"
+  echo "adb_enabled(getprop): $(getprop adb_enabled 2>/dev/null | grep -v '^$' || echo 未知)"
   echo "vold 隔离属性: $(getprop persist.sys.vold_app_data_isolation_enabled 2>/dev/null)"
   echo "vbmeta 状态: $(getprop ro.boot.verifiedbootstate 2>/dev/null) / $(getprop ro.boot.vbmeta.avb_version 2>/dev/null)"
   echo "模块目录: $(ls /data/adb/modules 2>/dev/null | wc -l) 个"
@@ -281,7 +281,8 @@ system() {
   echo "处置配方: $(ls "$DATA/recipes" 2>/dev/null | wc -l) 份"
   echo "牵制关系: $(awk '!/^#/ && NF>=5' "$DATA/conflicts.tsv" | wc -l) 组"
   echo "排查路线: $(awk '!/^#/ && NF>=5' "$DATA/route.tsv" | wc -l) 步"
-  echo "函数定义: $(grep -cE '^[a-z]+\(\) \{' "$0") 个 · 分发分支 $(awk '/^case "\$1" in/{f=1;next} f&&/^  [a-z]+\) /{n++} END{print n+0}' "$0") 个"
+  _defs=$(grep -cE '^[a-z]+\(\) \{' "$0"); _branches=$(awk '/^case "\$1" in/{f=1;next} f&&/^  [a-z]+\) /{n++} END{print n+0}' "$0")
+  echo "函数定义: $_defs 个（$_branches 个子命令 + $((_defs-_branches)) 个内部函数） · 分发分支 $_branches 个"
   echo "结构: 纯文本 / 零联网 / 零后台 / 零写操作；门禁校验 usage 与分发集合一致"
 }
 
