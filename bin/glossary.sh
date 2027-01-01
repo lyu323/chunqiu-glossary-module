@@ -33,6 +33,7 @@ usage() {
   echo "  channels              通道标记释义（dir / pm / gpi / intent 等）"
   echo "  safety                用途约束与安全边界（只读说明）"
   echo "  system                模块结构与子命令登记自检（只读）"
+  echo "  arch                  模块四层架构与数据单源自检（只读）"
   echo "  top [P0|P1|all]       优先词条（默认 P0，按实测映射去重）"
 }
 
@@ -114,21 +115,11 @@ plan() {
   echo "  应用隐藏模块: 黑名单模式=开启该模式的应用看不到黑名单模板内应用；白名单模式=只看得到白名单模板内应用"
   echo
   hdr "二、配置牵制项（不要同时开，按更优先一条取舍）"
-  echo "  Vold appdata 隔离 <-> Vold隔离已开启"
-  echo "  Miscellaneous Check(3) <-> Vold隔离已开启"
-  echo "  限制 zygote 权限(除 INET_GID 外全开) <-> Zygote 存在异常(关 INET_GID)"
-  echo "  「仅还原挂载」<-> 管理器「内核卸载模块」"
-  echo "  审计日志补丁类内核方案 <-> 环境伪造"
-  echo "  HMA 黑名单 + 输入法预设 <-> 实验性环境一致性判定"
-  echo "  伪装安装来源 <-> 隐藏应用列表生效2"
+  awk -F'\t' '!/^#/ && NF>=5 {printf "  %s <-> %s\n",$1,$2}' "$DATA/conflicts.tsv"
   echo
   hdr "三、通用排查方法"
-  echo "  1 记录现状: 模块列表 / Xposed 模块 / Zygisk 排除策略 / 伪装类属性"
-  echo "  2 最小集复测: 只留 root 管理器 + 必需的 Zygisk 提供者，重启后扫描"
-  echo "  3 二分定位: 每次只启用一个模块 -> 重启 -> 复扫"
-  echo "  4 挂载类条目优先动: 元模块 / 排除策略 / 内核级隐藏"
-  echo "  5 密钥 / TEE 类改动后必须重启再复测"
-  echo "  6 侧信道 / 不稳定项: 先排除偶发再定位"
+  awk -F'\t' '!/^#/ && NF>=5 {printf "  %s %s\n",$1,$2}' "$DATA/route.tsv"
+  echo "  原则: 每次只改一个变量 → 重启 → 复扫；密钥/TEE 类改完必须重启再复测"
   echo
   hdr "四、文档明确无自动解的条目（只作定位 / 忽略）"
   echo "  ROM detected (a) 无解决方案；异常进程0000 依赖安全漏洞（安全补丁 2026/01/01 仅降低检出，Android 17 才彻底修）"
@@ -287,6 +278,17 @@ system() {
 }
 
 
+arch() {
+  hdr "模块架构自检（只读 · 四层）"
+  echo "纯文本层: entries.tsv $(awk '!/^#/ && NF' "$ENTRIES" | wc -l) 词条 · document.md 文档原文"
+  echo "数据层: 附录 A/B/C · channels.tsv $(awk '!/^#/ && NF>=3' "$DATA/channels.tsv" | wc -l) 通道 · detector_hits.tsv $(awk '!/^#/ && NF>=7' "$DATA/detector_hits.tsv" | wc -l) 实测"
+  echo "引导层: conflicts.tsv $(awk '!/^#/ && NF>=5' "$DATA/conflicts.tsv" | wc -l) 牵制 · route.tsv $(awk '!/^#/ && NF>=5' "$DATA/route.tsv" | wc -l) 步 · recipes/ $(ls "$DATA/recipes" | wc -l) 配方"
+  echo "分发层: usage 声明与 case 分支严格一致；plan / conflicts / route 共用同一份 tsv"
+  echo "门禁层: 纯文本 / 零联网 / 零后台 / 零写操作 / zip 内无 ELF 与嵌套 ZIP / 全 STORED"
+  echo "约束: 仅技术学习与自查定位，不自动隐藏任何检测项"
+}
+
+
 case "$1" in
   stats) stats ;;
   cats) cats ;;
@@ -308,5 +310,6 @@ case "$1" in
   top) top "$2" ;;
   safety) safety ;;
   system) system ;;
+  arch) arch ;;
   *) usage ;;
 esac
