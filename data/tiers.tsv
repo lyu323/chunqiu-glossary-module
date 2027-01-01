@@ -1,0 +1,5 @@
+# 编号	设备类型	最小完美隐藏环境	密钥模块	KPM/侧信道	复测要求
+1	真解锁	密钥模块 + Zygisk 实现模块 + 应用隐藏模块	必需（隐藏解锁状态）	AP/FP 需 NoHello.kpm；旧版再加 SELinux_Hook.kpm	密钥/keybox/target.txt/安全补丁改动后必须重启再复测
+2	假回锁	Zygisk 实现模块 + 应用隐藏模块	不需要（对外已 locked & green）	AP/FP 需 NoHello.kpm；新版管理器可内置 SELinux hook	完整重启后复扫；启动链早期方案勿与其它密钥模块叠加
+3	免解	Zygisk 实现模块 + 应用隐藏模块	不需要（ABL 真实锁定）	AP/FP 需 NoHello.kpm	每次启动需重新利用提权漏洞，重启后复测
+4	自签	Zygisk 实现模块 + 应用隐藏模块	不需要（OEM 解锁状态仍显示未解锁）	AP/FP 需 NoHello.kpm	重签镜像变更后完整重启再复测

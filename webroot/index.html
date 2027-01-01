@@ -25,6 +25,7 @@ details[open] summary{margin-bottom:8px}
     <button onclick="run('check')">只读自查</button><button onclick="run('report')">完整报告</button>
     <button onclick="run('appendix','a')">附录A</button><button onclick="run('appendix','b')">附录B</button>
     <button onclick="run('appendix','c')">附录C</button><button onclick="run('safety')">安全边界</button>
+    <button onclick="run('system')">结构自检</button><button onclick="run('arch')">模块架构</button>
   </div></details>
   <details open><summary>4.7.1 实测（6 项 / 配方 / 牵制 / 路线）</summary>
   <div class="row">
@@ -37,7 +38,8 @@ details[open] summary{margin-bottom:8px}
   <button onclick="run('recipe',document.getElementById('rcp').value)">打开配方</button></div></details>
   <details><summary>配置清单（按设备类型）</summary>
   <div class="row"><select id="dev"><option>真解锁</option><option>假回锁</option><option>免解</option><option>自签</option></select>
-  <button onclick="run('plan',document.getElementById('dev').value)">生成配置清单</button></div></details>
+  <button onclick="run('plan',document.getElementById('dev').value)">生成配置清单</button>
+  <button onclick="run('tiers')">四型设备总表</button></div></details>
   <div class="row"><input id="q" placeholder="字面搜索：支持空格与 [ ( 等特殊字符" onkeydown="if(event.key==='Enter')doSearch()">
   <button onclick="doSearch()">搜索</button></div>
   <div class="row"><input id="num" placeholder="词条编号速查，如 136" inputmode="numeric" onkeydown="if(event.key==='Enter')doShow()">

@@ -138,6 +138,13 @@ ck('arch) arch ;;' in _g6 and 'echo "  arch ' in _g6,'arch 子命令登记不完
 ck("$DATA/conflicts.tsv" in _g6[_g6.find('plan() {'):_g6.find('check() {')],'plan 的牵制项未从 conflicts.tsv 读取')
 ck("$DATA/route.tsv" in _g6[_g6.find('plan() {'):_g6.find('check() {')],'plan 的排查路线未从 route.tsv 读取')
 ck('模块四层架构' in _g6,'arch 缺四层架构说明')
+# 21) v1.13.0 四型设备数据单源 + 只读兜底 + WebUI 入口
+ck('tiers) tiers ;;' in _g6 and 'echo "  tiers ' in _g6,'tiers 子命令登记不完整')
+ck('$DATA/tiers.tsv' in _g6,'plan/tiers 未引用四型设备数据表')
+ck("getprop persist.sys.vold_app_data_isolation_enabled 2>/dev/null | grep -v '^$' || echo 未知" in _g6,'vold 属性空值兜底缺失')
+ck("getprop ro.boot.verifiedbootstate 2>/dev/null | grep -v '^$' || echo 未知" in _g6,'vbmeta 属性空值兜底缺失')
+_w=open('webroot/index.html',encoding='utf-8').read()
+ck("run('tiers')" in _w and "run('arch')" in _w and "run('system')" in _w,'WebUI 缺新子命令入口')
 _ap=_g6[_g6.find('appendix() {'):_g6.find('document() {')]
 ck('channels() {' not in _ap,'appendix() 内仍嵌着 channels()')
 # 16) v1.11.0 结构自检与只读兜底回归
@@ -150,7 +157,7 @@ for _f in ['action.sh','uninstall.sh']:
 _w7=open('webroot/index.html').read()
 ck("cmd.split('glossary.sh ')" not in _w7,'WebUI 回退仍用脆弱 split')
 # 17) zip 内条目纯文本（门禁此前只查工作区，不查打包结果）
-_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.12.0.zip'
+_zp=sys.argv[1] if len(sys.argv)>1 else 'FLASH-THIS-chunqiu-glossary-v1.13.0.zip'
 if os.path.exists(_zp):
     with zipfile.ZipFile(_zp) as _z:
         for _i in _z.infolist():
@@ -180,4 +187,4 @@ if os.path.exists(zp):
         ck('customize.sh' in n and 'bin/glossary.sh' in n and 'data/entries.tsv' in n,'zip 缺核心文件')
 if fails:
     print('门禁失败:'); [print(' -',f) for f in fails]; sys.exit(1)
-print('门禁通过: 158 词条 / v1.12.0 数据单源化与架构自检回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')
+print('门禁通过: 158 词条 / v1.13.0 四型设备单源与只读兜底回归 / 纯文本 / 零联网 / 零后台 / 零写操作 / 模块规范 / 全 STORED')

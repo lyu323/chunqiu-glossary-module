@@ -1,9 +1,11 @@
 #!/system/bin/sh
 # 安装期只输出说明，不写系统分区、不改属性、不删目录、不启动服务。
-ui_print "- 春秋词条 · 环境自查与配置索引 v1.12.0"
+ui_print "- 春秋词条 · 环境自查与配置索引 v1.13.0"
 ui_print "- 内置文档全部 158 词条（含附录 A/B/C）"
 ui_print "- 纯只读诊断 + 配置引导，不自动隐藏任何检测项"
 ui_print "- 用途：技术学习 / 环境研究与自查定位"
+ui_print "- 新增 tiers 四型设备×最小栈总表；plan 最小栈改读 tiers.tsv 数据单源"
+ui_print "- check 的 vold/vbmeta 属性空值补「未知」兜底；WebUI 补 3 个入口"
 ui_print "- 修 plan 硬编码牵制/路线（7/6 步）与 tsv（9/7 步）不一致，改数据单源"
 ui_print "- 新增 arch 模块四层架构自检"
 ui_print "- check 的 getprop 空值补「未知」兜底；system 区分内部函数与子命令"

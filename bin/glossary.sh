@@ -34,6 +34,7 @@ usage() {
   echo "  safety                用途约束与安全边界（只读说明）"
   echo "  system                模块结构与子命令登记自检（只读）"
   echo "  arch                  模块四层架构与数据单源自检（只读）"
+  echo "  tiers                 四型设备 × 最小栈 / 密钥 / KPM / 复测要求"
   echo "  top [P0|P1|all]       优先词条（默认 P0，按实测映射去重）"
 }
 
@@ -101,12 +102,12 @@ document() {
 plan() {
   d=${1:-真解锁}
   hdr "配置清单 · 设备类型: $d"
-  case "$d" in
-    真解锁) echo "最小完美隐藏环境: 密钥模块 + Zygisk 实现模块 + 应用隐藏模块" ;;
-    假回锁|免解|自签) echo "最小完美隐藏环境: Zygisk 实现模块 + 应用隐藏模块" ;;
-    *) echo "未知设备类型「$d」（可用 真解锁 / 假回锁 / 免解 / 自签），按真解锁输出"
-       echo "最小完美隐藏环境: 密钥模块 + Zygisk 实现模块 + 应用隐藏模块" ;;
-  esac
+  _row=$(awk -F'\t' -v q="$d" '!/^#/ && $2==q {print; exit}' "$DATA/tiers.tsv")
+  if [ -z "$_row" ]; then
+    echo "未知设备类型「$d」（可用 真解锁 / 假回锁 / 免解 / 自签），按真解锁输出"
+    _row=$(awk -F'\t' '!/^#/ && $2=="真解锁" {print; exit}' "$DATA/tiers.tsv")
+  fi
+  echo "$_row" | awk -F'\t' '{printf "最小完美隐藏环境: %s\n密钥模块: %s\nKPM/侧信道: %s\n复测要求: %s\n",$3,$4,$5,$6}' 
   echo "APatch / FolkPatch 用户需额外加载 NoHello.kpm 防侧信道；新版管理器可能内置 SELinux hook（需手动开启），旧版可加载 SELinux_Hook.kpm。"
   echo
   hdr "一、模块正确配置"
@@ -148,8 +149,8 @@ check() {
   echo "tmp 元数据: $(stat -c '%U:%G %a %i' /data/local/tmp 2>/dev/null)"
   echo "adb_enabled(settings): $(settings get global adb_enabled 2>/dev/null || echo 未知)"
   echo "adb_enabled(getprop): $(getprop adb_enabled 2>/dev/null | grep -v '^$' || echo 未知)"
-  echo "vold 隔离属性: $(getprop persist.sys.vold_app_data_isolation_enabled 2>/dev/null)"
-  echo "vbmeta 状态: $(getprop ro.boot.verifiedbootstate 2>/dev/null) / $(getprop ro.boot.vbmeta.avb_version 2>/dev/null)"
+  echo "vold 隔离属性: $(getprop persist.sys.vold_app_data_isolation_enabled 2>/dev/null | grep -v '^$' || echo 未知)"
+  echo "vbmeta 状态: $(getprop ro.boot.verifiedbootstate 2>/dev/null | grep -v '^$' || echo 未知) / $(getprop ro.boot.vbmeta.avb_version 2>/dev/null | grep -v '^$' || echo 未知)"
   echo "模块目录: $(ls /data/adb/modules 2>/dev/null | wc -l) 个"
   echo "Android/data 条目: $(ls /sdcard/Android/data 2>/dev/null | wc -l) 个"
   echo "密钥模块目录: $(ls -d /data/adb/tricky_store /data/adb/teesimulator 2>/dev/null | wc -l) 个"
@@ -289,6 +290,16 @@ arch() {
 }
 
 
+tiers() {
+  hdr "四型设备 × 最小完美隐藏环境（文档序章 · 数据单源）"
+  awk -F'\t' '!/^#/ && NF>=6 {
+    printf "  %s %s\n    最小栈: %s\n    密钥模块: %s\n    KPM/侧信道: %s\n    复测: %s\n",$1,$2,$3,$4,$5,$6
+  }' "$DATA/tiers.tsv"
+  echo "  说明: 四型设备定义为社区圈内首次规范化整理，不具法律层面权威性；"
+  echo "        模块推荐为编者主观技术推荐，无商业利益关联；结果受 ROM/内核/模块组合影响"
+}
+
+
 case "$1" in
   stats) stats ;;
   cats) cats ;;
@@ -311,5 +322,6 @@ case "$1" in
   safety) safety ;;
   system) system ;;
   arch) arch ;;
+  tiers) tiers ;;
   *) usage ;;
 esac
